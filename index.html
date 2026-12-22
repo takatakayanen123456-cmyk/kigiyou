@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="非常用発電機の容量・燃料計算、産業用蓄電池の停電稼働時間、BCP事業継続の停電損失額と長期TCO・投資回収ROIをブラウザ完結で無料試算できるシミュレータです。">
+  <title id="page-title">企業BCP・非常用電源＆防災設備「停電損失回避・投資回収ROI」即断シミュレータ v2</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Microsoft YaHei", "Malgun Gothic", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-box { flex: 1 1 280px; }
+    .brand-box h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    /* iPhone Safari 自動ズーム防止のため 16px 以上を徹底 */
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 16px;
+    }
+    .lang-select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .btn-share-top {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-share-top:hover { background: var(--accent-hover); }
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    /* AdSense広告スロット（display:block・高さ固定なしで審査中空白防止） */
+    .ad-slot {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin: 12px auto;
+      text-align: center;
+      overflow: hidden;
+    }
+    .preset-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .preset-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: #e0f2fe;
+      border-color: var(--accent);
+      color: #0369a1;
+    }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .layout-grid {
+        grid-template-columns: minmax(360px, 1.05fr) minmax(380px, 1.15fr);
+      }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      max-width: 100%;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text);
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tco-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tco-tab {
+      padding: 7px 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text);
+    }
+    .tco-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 520px) {
+      .form-row.two-col { grid-template-columns: 1fr 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    .safety-presets {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .mini-chip {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-chip:hover { background: #e0f2fe; border-color: var(--accent); }
+    details.helper-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    details.helper-box summary {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      cursor: pointer;
+      user-select: none;
+    }
+    .helper-body { margin-top: 10px; }
+    .load-item-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .load-item-row input, .load-item-row select {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 16px;
+      width: 100%;
+    }
+    .helper-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-apply-mini {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bcp-tags {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    @media (min-width: 520px) {
+      .bcp-tags { grid-template-columns: 1fr 1fr; }
+    }
+    .tag-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      background: var(--surface-alt);
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .tag-check input { width: 16px; height: 16px; }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-primary {
+      flex: 1 1 180px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-secondary {
+      flex: 1 1 160px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-accent {
+      flex: 1 1 150px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .kpi-box.highlight {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .kpi-box.accent-box {
+      background: #f0f9ff;
+      border-color: #7dd3fc;
+    }
+    .kpi-title {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .fire-alert {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .compare-visual {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .bar-group { margin-bottom: 8px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      gap: 6px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .bar-fill-loss {
+      height: 100%;
+      background: var(--danger);
+      width: 50%;
+      transition: width 0.3s ease;
+    }
+    .bar-fill-invest {
+      height: 100%;
+      background: var(--accent);
+      width: 50%;
+      transition: width 0.3s ease;
+    }
+    .lease-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      display: none;
+    }
+    .disclaimer-inline {
+      background: #fffbeb;
+      border-left: 4px solid var(--warning);
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #78350f;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    table.plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      min-width: 620px;
+    }
+    table.plan-table th, table.plan-table td {
+      border: 1px solid #e2e8f0;
+      padding: 7px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.plan-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin: 2px 2px 0 0;
+    }
+    .badge-cheap { background: #dcfce7; color: #166534; }
+    .badge-fast { background: #dbeafe; color: #1e40af; }
+    .badge-score { background: #fef3c7; color: #92400e; }
+    .btn-xs {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      margin-right: 3px;
+    }
+    .btn-xs.del { color: var(--danger); border-color: #fca5a5; }
+    .seo-guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .seo-guide h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .seo-guide h3 {
+      font-size: 0.92rem;
+      color: var(--accent-hover);
+      margin: 12px 0 6px;
+    }
+    .seo-guide p, .seo-guide li {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.65;
+    }
+    .seo-guide ul { padding-left: 18px; margin-bottom: 10px; }
+    .faq-item {
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 0;
+    }
+    .faq-q { font-weight: 700; font-size: 0.86rem; color: var(--primary); margin-bottom: 4px; }
+    .faq-a { font-size: 0.83rem; color: var(--text-muted); }
+    footer {
+      max-width: 1360px;
+      margin: 18px auto 24px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .footer-links a, .footer-links button {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .hidden { display: none !important; }
+    /* 印刷用 A4縦1枚 経営会議向けBCP稟議サマリーシート */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff !important; color: #000 !important; font-size: 9.5pt !important; padding: 0 !important; }
+      header, .preset-bar, .input-card, .action-bar, .seo-guide, footer, .ad-slot, #toast-msg, .btn-xs, .btn-clear-wrap { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .layout-grid { display: block !important; }
+      .card { box-shadow: none !important; border: 1px solid #94a3b8 !important; padding: 10px !important; margin-bottom: 8px !important; page-break-inside: avoid; }
+      .print-header { display: block !important; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; }
+      .kpi-box { padding: 6px !important; border: 1px solid #cbd5e1 !important; }
+      .kpi-val { font-size: 11pt !important; }
+      table.plan-table { min-width: 100% !important; font-size: 8pt !important; }
+      .disclaimer-inline { font-size: 7.5pt !important; margin-top: 6px !important; }
+    }
+    .print-header { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-box">
+        <h1 data-i18n="app_h1">企業BCP・非常用電源＆防災設備「停電損失回避・投資回収ROI」即断シミュレータ v2（非常用発電機 容量 燃料 計算・停電 損失 計算 ツール 無料）</h1>
+        <div class="brand-sub" data-i18n="app_sub">Business Continuity (BCP), Backup Power &amp; Shelter ROI Calc v2 — 完全無料・ブラウザ完結</div>
+      </div>
+      <div class="header-controls">
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="AUTO">AUTO (自動言語)</option>
+          <option value="ja">日本語 (JA)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh">简体中文 (ZH)</option>
+          <option value="ko">한국어 (KO)</option>
+          <option value="es">Español (ES)</option>
+          <option value="pt">Português (PT)</option>
+          <option value="fr">Français (FR)</option>
+          <option value="de">Deutsch (DE)</option>
+        </select>
+        <button type="button" id="btn-share-header" class="btn-share-top">
+          <span>🔗</span>
+          <span data-i18n="btn_share">知人・同僚に紹介する</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 印刷時のみ表示される稟議書タイトル -->
+    <div class="print-header">
+      <h2 data-i18n="print_title">BCP非常用電源・防災設備 投資回収ROI 稟議サマリーレポート</h2>
+      <p id="print-meta" style="font-size:8.5pt; color:#475569;"></p>
+    </div>
+
+    <!-- AdSense広告枠（上部・審査通過後に自動反映） -->
+    <div class="ad-slot" id="ad-slot-top">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="6346072913"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <section class="preset-bar" aria-label="Facility Presets">
+      <span class="preset-label" data-i18n="preset_heading">⚡ 業種・施設規模別ワンタップ初期値プリセット（まずは押して自社の数値に微調整）</span>
+      <div class="preset-btns">
+        <button type="button" class="preset-btn" data-preset="office" data-i18n="preset_office">小規模オフィス (15kW / 72h)</button>
+        <button type="button" class="preset-btn" data-preset="factory" data-i18n="preset_factory">中小工場 (100kW / 72h)</button>
+        <button type="button" class="preset-btn" data-preset="hospital" data-i18n="preset_hospital">病院・介護施設 (80kW / 168h)</button>
+        <button type="button" class="preset-btn" data-preset="mansion" data-i18n="preset_mansion">マンション共用部 (20kW / 72h)</button>
+        <button type="button" class="preset-btn" data-preset="server" data-i18n="preset_server">サーバールーム (50kW / 48h)</button>
+      </div>
+    </section>
+
+    <div class="layout-grid">
+      <!-- 左カラム：入力カード -->
+      <section class="card input-card">
+        <div class="card-title">
+          <span data-i18n="sec_input_title">1. BCP設備・負荷・損失条件の入力</span>
+          <select id="currency-select" aria-label="Currency" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border); font-weight:700; font-size:16px;">
+            <option value="¥">¥ (JPY/CNY)</option>
+            <option value="$">$ (USD)</option>
+            <option value="€">€ (EUR)</option>
+            <option value="£">£ (GBP)</option>
+            <option value="₩">₩ (KRW)</option>
+            <option value="R$">R$ (BRL)</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label data-i18n="lbl_power_mode">電源設備タイプ（計算モード切替）</label>
+          <div class="mode-tabs" id="power-mode-tabs">
+            <button type="button" class="mode-tab active" data-mode="generator" data-i18n="mode_gen">非常用発電機のみ</button>
+            <button type="button" class="mode-tab" data-mode="battery" data-i18n="mode_bat">産業用蓄電池のみ</button>
+            <button type="button" class="mode-tab" data-mode="hybrid" data-i18n="mode_hyb">ハイブリッド併用</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label data-i18n="lbl_tco_years">TCO（総保有コスト）試算期間</label>
+          <div class="tco-tabs" id="tco-year-tabs">
+            <button type="button" class="tco-tab" data-years="1" data-i18n="yr_1">1年</button>
+            <button type="button" class="tco-tab" data-years="5" data-i18n="yr_5">5年</button>
+            <button type="button" class="tco-tab active" data-years="10" data-i18n="yr_10">10年</button>
+            <button type="button" class="tco-tab" data-years="15" data-i18n="yr_15">15年</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="plan-name" data-i18n="lbl_plan_name">拠点・BCPプラン名（メモ）</label>
+            <input type="text" id="plan-name" value="本社ビル 72時間BCP対策案" data-default-key="def_plan_name">
+          </div>
+        </div>
+
+        <!-- 負荷積み上げ小窓（優先度A/B/C対応） -->
+        <details class="helper-box">
+          <summary data-i18n="helper_load_sum">➕ 重要機器の負荷積み上げ小窓（優先度A/B/Cランク分け・最大5行）</summary>
+          <div class="helper-body">
+            <div class="load-item-row">
+              <input type="text" id="eq-name-1" value="サーバー・通信機器" data-default-key="def_eq_1" data-i18n-placeholder="ph_eq_1">
+              <input type="number" id="eq-kw-1" step="0.1" min="0" value="5">
+              <select id="eq-pri-1"><option value="A" selected data-i18n="pri_a">A: 停止不可</option><option value="B" data-i18n="pri_b">B: 業務維持</option><option value="C" data-i18n="pri_c">C: 快適性</option></select>
+            </div>
+            <div class="load-item-row">
+              <input type="text" id="eq-name-2" value="非常用照明・PC" data-default-key="def_eq_2" data-i18n-placeholder="ph_eq_2">
+              <input type="number" id="eq-kw-2" step="0.1" min="0" value="3">
+              <select id="eq-pri-2"><option value="A" data-i18n="pri_a">A: 停止不可</option><option value="B" selected data-i18n="pri_b">B: 業務維持</option><option value="C" data-i18n="pri_c">C: 快適性</option></select>
+            </div>
+            <div class="load-item-row">
+              <input type="text" id="eq-name-3" value="空調・冷蔵庫" data-default-key="def_eq_3" data-i18n-placeholder="ph_eq_3">
+              <input type="number" id="eq-kw-3" step="0.1" min="0" value="7">
+              <select id="eq-pri-3"><option value="A" data-i18n="pri_a">A: 停止不可</option><option value="B" data-i18n="pri_b">B: 業務維持</option><option value="C" selected data-i18n="pri_c">C: 快適性</option></select>
+            </div>
+            <div class="load-item-row">
+              <input type="text" id="eq-name-4" value="" data-i18n-placeholder="ph_eq_4">
+              <input type="number" id="eq-kw-4" step="0.1" min="0" value="0">
+              <select id="eq-pri-4"><option value="A" data-i18n="pri_a">A: 停止不可</option><option value="B" selected data-i18n="pri_b">B: 業務維持</option><option value="C" data-i18n="pri_c">C: 快適性</option></select>
+            </div>
+            <div class="load-item-row">
+              <input type="text" id="eq-name-5" value="" data-i18n-placeholder="ph_eq_5">
+              <input type="number" id="eq-kw-5" step="0.1" min="0" value="0">
+              <select id="eq-pri-5"><option value="A" data-i18n="pri_a">A: 停止不可</option><option value="B" data-i18n="pri_b">B: 業務維持</option><option value="C" selected data-i18n="pri_c">C: 快適性</option></select>
+            </div>
+            <div style="font-size:0.78rem; margin-top:6px; color:#334155;">
+              <span data-i18n="lbl_pri_sum_a">Aのみ:</span> <strong id="sum-pri-a">5.0</strong> kW |
+              <span data-i18n="lbl_pri_sum_ab">A+B:</span> <strong id="sum-pri-ab">8.0</strong> kW |
+              <span data-i18n="lbl_mini_total">全負荷:</span> <strong id="mini-load-total">15.0</strong> kW
+            </div>
+            <div class="helper-footer">
+              <button type="button" id="btn-apply-load-a" class="mini-chip" data-i18n="btn_apply_a">Aのみ反映</button>
+              <button type="button" id="btn-apply-load-ab" class="mini-chip" data-i18n="btn_apply_ab">A+B反映</button>
+              <button type="button" id="btn-apply-load" class="btn-apply-mini" data-i18n="btn_apply_load">全負荷を反映</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="load-kw" data-i18n="lbl_load_kw">維持したい重要負荷電力 (kW)</label>
+            <input type="number" id="load-kw" step="0.1" min="0" value="15">
+          </div>
+          <div class="field">
+            <label for="safety-factor" data-i18n="lbl_safety_factor">起動電流・安全余裕率 (倍)</label>
+            <input type="number" id="safety-factor" step="0.05" min="1.0" max="3.0" value="1.25">
+            <div class="safety-presets">
+              <button type="button" class="mini-chip" data-sf="1.0">1.0x</button>
+              <button type="button" class="mini-chip" data-sf="1.2">1.2x</button>
+              <button type="button" class="mini-chip" data-sf="1.25">1.25x</button>
+              <button type="button" class="mini-chip" data-sf="1.5">1.5x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="target-hours" data-i18n="lbl_target_hours">目標連続稼働時間 (時間)</label>
+            <input type="number" id="target-hours" step="1" min="0" value="72">
+          </div>
+          <div class="field" id="dod-field-wrap">
+            <label for="battery-dod" data-i18n="lbl_battery_dod">蓄電池 実効容量率 DoD (%)</label>
+            <input type="number" id="battery-dod" step="1" min="10" max="100" value="85">
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="init-cost" data-i18n="lbl_init_cost">設備・工事 初期導入費用</label>
+            <input type="number" id="init-cost" step="1000" min="0" value="4500000">
+          </div>
+          <div class="field">
+            <label for="subsidy-amount" data-i18n="lbl_subsidy">補助金・税制優遇・保険割引額</label>
+            <input type="number" id="subsidy-amount" step="1000" min="0" value="1000000">
+          </div>
+        </div>
+
+        <div class="form-row two-col" id="fuel-fields-wrap">
+          <div class="field">
+            <label for="fuel-rate" data-i18n="lbl_fuel_rate">発電機 燃料消費率 (L/時)</label>
+            <input type="number" id="fuel-rate" step="0.1" min="0" value="4.5">
+          </div>
+          <div class="field">
+            <label for="fuel-price" data-i18n="lbl_fuel_price">燃料単価 (1Lあたり)</label>
+            <input type="number" id="fuel-price" step="1" min="0" value="160">
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="annual-maint" data-i18n="lbl_annual_maint">年間保守点検・燃料入替費</label>
+            <input type="number" id="annual-maint" step="1000" min="0" value="180000">
+          </div>
+          <div class="field">
+            <label for="expected-outage-hours" data-i18n="lbl_outage_hours">年間想定緊急停止時間 (h/年)</label>
+            <input type="number" id="expected-outage-hours" step="1" min="0" value="10">
+          </div>
+        </div>
+
+        <!-- 停電損失額逆算小窓 -->
+        <details class="helper-box">
+          <summary data-i18n="helper_loss_sum">🧮 1時間あたりの停電損失額 かんたん逆算ミニ計算機</summary>
+          <div class="helper-body">
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="daily-sales" data-i18n="lbl_daily_sales">1日の平均売上高</label>
+                <input type="number" id="daily-sales" step="1000" min="0" value="1200000">
+              </div>
+              <div class="field">
+                <label for="daily-op-hours" data-i18n="lbl_daily_op">1日の稼働時間 (h)</label>
+                <input type="number" id="daily-op-hours" step="1" min="1" max="24" value="8">
+              </div>
+            </div>
+            <div class="field">
+              <label for="extra-hourly-loss" data-i18n="lbl_extra_loss">1時間あたり廃棄ロス・人件費・違約金</label>
+              <input type="number" id="extra-hourly-loss" step="1000" min="0" value="50000">
+            </div>
+            <div class="helper-footer">
+              <span style="font-size:0.8rem; font-weight:700;"><span data-i18n="lbl_calc_hourly">算出損失額:</span> <strong id="mini-loss-total">200,000</strong> /h</span>
+              <button type="button" id="btn-apply-loss" class="btn-apply-mini" data-i18n="btn_apply_loss">停電損失額へ反映</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="hourly-loss" data-i18n="lbl_hourly_loss">1時間あたりの操業停止・事業中断損失額</label>
+            <input type="number" id="hourly-loss" step="1000" min="0" value="200000">
+          </div>
+        </div>
+
+        <!-- 詳細オプション（アコーディオン格納） -->
+        <details class="helper-box">
+          <summary data-i18n="helper_advanced">⚙️ 詳細オプション設定（UPS・燃料補給・N+1冗長・戸数割り・リース比較）</summary>
+          <div class="helper-body">
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="fuel-type" data-i18n="lbl_fuel_type">燃料種別（法令メモ連動）</label>
+                <select id="fuel-type">
+                  <option value="diesel" data-i18n="fuel_diesel">軽油（指定数量目安1,000L）</option>
+                  <option value="heavy" data-i18n="fuel_heavy">A重油（指定数量目安2,000L）</option>
+                  <option value="gas" data-i18n="fuel_gas">LPガス・都市ガス</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="refuel-cycle" data-i18n="lbl_refuel_cycle">燃料補給サイクル (時間/回)</label>
+                <input type="number" id="refuel-cycle" step="1" min="0" value="0">
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="redundancy" data-i18n="lbl_redundancy">構成タイプ（冗長性）</label>
+                <select id="redundancy">
+                  <option value="single" data-i18n="red_single">1台構成 (コスト重視 / SPOFあり)</option>
+                  <option value="nplus1" data-i18n="red_nplus1">N+1冗長構成 (可用性重視)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="households" data-i18n="lbl_households">総戸数・対象人数（任意）</label>
+                <input type="number" id="households" step="1" min="0" value="0">
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="ups-cost" data-i18n="lbl_ups_cost">UPS併用・蓄電池交換想定費（期間合計）</label>
+                <input type="number" id="ups-cost" step="1000" min="0" value="0">
+              </div>
+              <div class="field">
+                <label for="tank-capacity" data-i18n="lbl_tank_cap">タンク容量目安 (L・単独稼働計算)</label>
+                <input type="number" id="tank-capacity" step="10" min="0" value="0">
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="field">
+                <label for="lease-monthly" data-i18n="lbl_lease_monthly">月額リース費用（任意比較）</label>
+                <input type="number" id="lease-monthly" step="1000" min="0" value="0">
+              </div>
+              <div class="field">
+                <label for="lease-years" data-i18n="lbl_lease_years">リース契約年数 (年)</label>
+                <input type="number" id="lease-years" step="1" min="0" value="5">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label data-i18n="lbl_bcp_tags">稟議用 BCP重要目的タグ（複数選択可）</label>
+          <div class="bcp-tags">
+            <label class="tag-check"><input type="checkbox" class="bcp-tag-cb" value="tag_life" checked> <span data-i18n="tag_life">人命安全・医療・ライフライン維持</span></label>
+            <label class="tag-check"><input type="checkbox" class="bcp-tag-cb" value="tag_law" checked> <span data-i18n="tag_law">法令・自治体BCP指針遵守</span></label>
+            <label class="tag-check"><input type="checkbox" class="bcp-tag-cb" value="tag_trust" checked> <span data-i18n="tag_trust">顧客・取引先からの信頼維持</span></label>
+            <label class="tag-check"><input type="checkbox" class="bcp-tag-cb" value="tag_supply"> <span data-i18n="tag_supply">サプライチェーン・重要データ保護</span></label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" id="btn-save-plan" class="btn-primary" data-i18n="btn_save_plan">💾 このBCPプランを保存・比較に追加</button>
+          <button type="button" id="btn-copy-ringi" class="btn-secondary" data-i18n="btn_copy_ringi">📋 稟議用テキストをコピー</button>
+          <button type="button" id="btn-export-csv" class="btn-accent" data-i18n="btn_export_csv">📊 CSV出力 (Excel対応)</button>
+          <button type="button" id="btn-print-report" class="btn-accent" data-i18n="btn_print_report">🖨️ 稟議書として印刷/PDF保存</button>
+        </div>
+      </section>
+
+      <!-- 右カラム：結果カード -->
+      <div>
+        <section class="card">
+          <div class="card-title">
+            <span data-i18n="sec_result_title">2. 停電損失回避・長期TCO・投資回収ROI 試算結果</span>
+          </div>
+
+          <div id="fire-law-alert" class="fire-alert"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-title" data-i18n="kpi_req_kw">安全余裕率反映 必要出力</div>
+              <div class="kpi-val" id="res-req-kw">18.8 kW</div>
+              <div class="kpi-sub" id="res-total-kwh">必要総電力量: 1,350 kWh</div>
+            </div>
+            <div class="kpi-box accent-box">
+              <div class="kpi-title" data-i18n="kpi_achieve_rate">必須目標稼働 達成率</div>
+              <div class="kpi-val" id="res-achieve-rate">100.0%</div>
+              <div class="kpi-sub" id="res-runtime-note">-</div>
+            </div>
+            <div class="kpi-box" id="kpi-bat-box">
+              <div class="kpi-title" data-i18n="kpi_bat_cap">必要蓄電池カタログ容量</div>
+              <div class="kpi-val" id="res-bat-kwh">-</div>
+              <div class="kpi-sub" data-i18n="kpi_bat_sub">実効容量率(DoD)逆算値</div>
+            </div>
+            <div class="kpi-box" id="kpi-fuel-box">
+              <div class="kpi-title" data-i18n="kpi_fuel_vol">必要備蓄燃料量 / 燃料費</div>
+              <div class="kpi-val" id="res-fuel-vol">324 L</div>
+              <div class="kpi-sub" id="res-fuel-cost">燃料備蓄コスト: ¥51,840</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-title" id="kpi-tco-title" data-i18n="kpi_tco">長期TCO（総保有コスト）</div>
+              <div class="kpi-val" id="res-tco">¥5,351,840</div>
+              <div class="kpi-sub" id="res-per-unit">-</div>
+            </div>
+            <div class="kpi-box highlight">
+              <div class="kpi-title" data-i18n="kpi_avoided_loss">期間累積 停電損失防衛額</div>
+              <div class="kpi-val" id="res-avoided-loss">¥20,000,000</div>
+              <div class="kpi-sub" id="res-single-out">1回目標時間停電時: ¥14,400,000</div>
+            </div>
+            <div class="kpi-box highlight" style="grid-column: span 2;">
+              <div class="kpi-title" data-i18n="kpi_payback">実質投資回収目安 / 防災スコア</div>
+              <div class="kpi-val" id="res-payback">約 1.9 年 (1回停電で回収可)</div>
+              <div class="kpi-sub" id="res-bcp-score">BCP強靱化スコア: 90 / 100点</div>
+            </div>
+          </div>
+
+          <div id="lease-compare-box" class="lease-box"></div>
+
+          <div class="compare-visual">
+            <div style="font-size:0.82rem; font-weight:700; margin-bottom:8px;" data-i18n="bar_heading">📊 未導入時の最悪シナリオ（不作為リスク）vs 実質投資額</div>
+            <div class="bar-group">
+              <div class="bar-label">
+                <span data-i18n="bar_loss_lbl">未導入時の1回目標時間停電 直接損失額</span>
+                <span id="bar-loss-val">¥14,400,000</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-loss" id="bar-loss-fill"></div></div>
+            </div>
+            <div class="bar-group" style="margin-bottom:0;">
+              <div class="bar-label">
+                <span data-i18n="bar_inv_lbl">設備実質初期投資額（補助金反映後）</span>
+                <span id="bar-inv-val">¥3,551,840</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-invest" id="bar-inv-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="disclaimer-inline" data-i18n="disclaimer_result">
+            【免責事項】算出される必要電力量・蓄電容量・備蓄燃料量・TCO・損失回避額・投資回収期間等の試算結果は入力値に基づく参考目安であり、正確性や非常時の設備稼働を保証するものではありません。実際の防災・BCP設備選定・施工・消防法等の法令確認・投資判断および利用に伴う損害やトラブルの責任はすべてユーザー自身に帰属します。
+          </div>
+        </section>
+
+        <!-- AdSense広告枠（結果下・審査通過後に自動反映） -->
+        <div class="ad-slot" id="ad-slot-mid">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-8713063737815422"
+               data-ad-slot="8178029333"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+
+        <section class="card">
+          <div class="card-title">
+            <span data-i18n="sec_saved_title">3. 保存済みBCP設備プラン一覧比較（自動バッジ付与）</span>
+            <span class="btn-clear-wrap"><button type="button" id="btn-clear-plans" class="btn-xs del" data-i18n="btn_clear_all">全削除</button></span>
+          </div>
+          <div class="table-wrap">
+            <table class="plan-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_plan">プラン名</th>
+                  <th data-i18n="th_mode">電源 / 冗長</th>
+                  <th data-i18n="th_spec">出力/時間</th>
+                  <th data-i18n="th_tco">長期TCO</th>
+                  <th data-i18n="th_payback">回収年数</th>
+                  <th data-i18n="th_score">スコア</th>
+                  <th data-i18n="th_act">操作</th>
+                </tr>
+              </thead>
+              <tbody id="saved-plans-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 充実したSEO解説記事＆FAQセクション -->
+    <section class="seo-guide">
+      <h2 data-i18n="seo_h2">非常用発電機 容量 燃料 計算・産業用 蓄電池 停電 稼働時間 計算・BCP 事業継続 損失額 シミュレーション 実務解説＆FAQ</h2>
+      <p data-i18n="seo_p1">本ツールは、工場・オフィス・病院・福祉施設・データセンター・マンション管理組合のBCP（事業継続計画）策定や非常用電源・防災設備の投資稟議を即断するための無料・ブラウザ完結の停電 損失 計算 ツール（business continuity roi calculator / emergency power sizing calculator）です。外部サーバーへのデータ送信は一切なく、社内機密の売上・損失額も安心して試算できます。</p>
+      <h3 data-i18n="seo_h3_logic">計算ロジックと実務での活用メリット</h3>
+      <ul>
+        <li data-i18n="seo_li1"><strong>非常用発電機 容量 燃料 計算（backup generator fuel consumption calculator）：</strong>重要負荷電力（kW）にモーターや空調の起動電流（安全余裕率1.2〜1.5倍）を掛け合わせ、目標連続稼働時間（72時間・168時間等）に必要な備蓄燃料量（L）と燃料コストを自動算出します。</li>
+        <li data-i18n="seo_li2"><strong>産業用 蓄電池 停電 稼働時間 計算（off grid battery backup runtime calculator）：</strong>カタログ容量を100%使い切れないリチウムイオン蓄電池の特性（放電深度DoD・変換ロス）を実効容量率として逆算し、導入後の容量不足を防ぎます。</li>
+        <li data-i18n="seo_li3"><strong>BCP 事業継続 損失額 シミュレーション＆非常用電源 投資回収 TCO 比較（downtime cost calculator）：</strong>1年・5年・10年・15年の長期TCO（総保有コスト）と累積停電損失防衛額を同時算出し、未導入時の不作為リスクと投資額を明確に比較できます。</li>
+      </ul>
+      <h3 data-i18n="seo_h3_faq">よくある質問（FAQ）</h3>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q1">Q1. 入力した売上高や設備費用のデータは外部に保存されますか？</div>
+        <div class="faq-a" data-i18n="faq_a1">いいえ。すべての計算とプラン保存はお使いのブラウザ内（localStorage）のみで完結します。外部APIやサーバーへの通信は一切行わないため、社外秘の稟議データも安全にご利用いただけます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q2">Q2. 停電1時間あたりの損失額が分からない場合はどうすればよいですか？</div>
+        <div class="faq-a" data-i18n="faq_a2">上部の「業種別ワンタップ初期値プリセット」を押して参考値を読み込むか、「停電損失額かんたん逆算ミニ計算機」に日商と稼働時間を入力して自動算出してください。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq_q3">Q3. 非常用発電機の燃料備蓄で消防法アラートが出た場合は？</div>
+        <div class="faq-a" data-i18n="faq_a3">軽油1,000L以上、重油2,000L以上など各国の指定数量を超える備蓄には、管轄消防署への届出や危険物取扱者の選任、防油堤の設置等が必要になる場合があります。必ず専門業者および所轄官庁にご確認ください。</div>
+      </div>
+    </section>
+  </main>
+<footer>
+    <div class="footer-links">
+      <button type="button" id="btn-open-terms" data-i18n="footer_terms">利用規約・免責事項</button>
+      <a href="./privacy.html" data-i18n="privacy_link">プライバシーポリシー</a>
+      <button type="button" id="btn-share-footer" data-i18n="btn_share">知人・同僚に紹介する</button>
+    </div>
+    <p data-i18n="footer_copy">© 2026 BCP Backup Power &amp; Shelter ROI Calc. All Rights Reserved.</p>
+  </footer>
+
+  <!-- トースト通知 -->
+  <div id="toast-msg" style="display:none; position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:8px; font-size:0.85rem; font-weight:700; z-index:90; box-shadow:0 4px 12px rgba(0,0,0,0.25);"></div>
+
+  <!-- 利用規約・免責事項モーダル（フッターのボタン押下時のみ表示。初回自動ポップアップなし） -->
+  <div id="modal-terms" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:80; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; max-width:560px; width:100%; max-height:85vh; overflow-y:auto; border-radius:12px; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+      <h2 style="font-size:1.05rem; color:#0f172a; margin-bottom:10px;" data-i18n="terms_title">利用規約・法的免責事項</h2>
+      <p style="font-size:0.82rem; color:#334155; margin-bottom:10px; line-height:1.6;" data-i18n="terms_body1">
+        1. 免責事項：本ツールが提供するすべての計算結果・シミュレーション・CSV・印刷用レポートは入力値に基づく参考目安であり、運営者はその完全性・正確性・特定目的への適合性を一切保証しません。実際の設備設計・施工・消防法等の法的手続きは必ず専門業者・管轄官庁へご確認ください。本ツールの利用により生じた直接的・間接的損害について、運営者は一切の責任を負いません。
+      </p>
+      <p style="font-size:0.82rem; color:#334155; margin-bottom:14px; line-height:1.6;" data-i18n="terms_body2">
+        2. データの保存と広告：入力されたプランデータはすべてお使いの端末（ブラウザのlocalStorage）内にのみ保存され、開発者サーバーへ送信されることはありません。本ツールは完全無料で提供され、Google AdSense による広告配信を利用する場合があります。お問い合わせ先：kasimayu@orion.ocn.ne.jp
+      </p>
+      <div style="text-align:right;">
+        <button type="button" id="btn-close-terms" style="background:#0f172a; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-weight:700; cursor:pointer;" data-i18n="btn_close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      "ja": {
+        page_title: "企業BCP・非常用電源＆防災設備「停電損失回避・投資回収ROI」即断シミュレータ v2 | 非常用発電機 容量 燃料 計算・停電 損失 計算 ツール 無料",
+        app_h1: "企業BCP・非常用電源＆防災設備「停電損失回避・投資回収ROI」即断シミュレータ v2（非常用発電機 容量 燃料 計算・停電 損失 計算 ツール 無料）",
+        app_sub: "Business Continuity (BCP), Backup Power & Shelter ROI Calc v2 — 完全無料・ブラウザ完結",
+        btn_share: "知人・同僚に紹介する",
+        print_title: "BCP非常用電源・防災設備 投資回収ROI 稟議サマリーレポート",
+        preset_heading: "⚡ 業種・施設規模別ワンタップ初期値プリセット（まずは押して自社の数値に微調整）",
+        preset_office: "小規模オフィス (15kW / 72h)",
+        preset_factory: "中小工場 (100kW / 72h)",
+        preset_hospital: "病院・介護施設 (80kW / 168h)",
+        preset_mansion: "マンション共用部 (20kW / 72h)",
+        preset_server: "サーバールーム (50kW / 48h)",
+        sec_input_title: "1. BCP設備・負荷・損失条件の入力",
+        lbl_power_mode: "電源設備タイプ（計算モード切替）",
+        mode_gen: "非常用発電機のみ",
+        mode_bat: "産業用蓄電池のみ",
+        mode_hyb: "ハイブリッド併用",
+        lbl_tco_years: "TCO（総保有コスト）試算期間",
+        yr_1: "1年", yr_5: "5年", yr_10: "10年", yr_15: "15年",
+        lbl_plan_name: "拠点・BCPプラン名（メモ）",
+        def_plan_name: "本社ビル 72時間BCP対策案",
+        helper_load_sum: "➕ 重要機器の負荷積み上げ小窓（優先度A/B/Cランク分け・最大5行）",
+        pri_a: "A: 停止不可", pri_b: "B: 業務維持", pri_c: "C: 快適性",
+        def_eq_1: "サーバー・通信機器", def_eq_2: "非常用照明・PC", def_eq_3: "空調・冷蔵庫",
+        ph_eq_1: "例：サーバー・通信機器", ph_eq_2: "例：非常用照明・PC", ph_eq_3: "例：空調・冷蔵庫",
+        ph_eq_4: "例：給水ポンプ・昇降機", ph_eq_5: "例：その他重要設備",
+        lbl_pri_sum_a: "Aのみ:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "全負荷:",
+        btn_apply_a: "Aのみ反映", btn_apply_ab: "A+B反映", btn_apply_load: "全負荷を反映",
+        lbl_load_kw: "維持したい重要負荷電力 (kW)",
+        lbl_safety_factor: "起動電流・安全余裕率 (倍)",
+        lbl_target_hours: "目標連続稼働時間 (時間)",
+        lbl_battery_dod: "蓄電池 実効容量率 DoD (%)",
+        lbl_init_cost: "設備・工事 初期導入費用",
+        lbl_subsidy: "補助金・税制優遇・保険割引額",
+        lbl_fuel_rate: "発電機 燃料消費率 (L/時)",
+        lbl_fuel_price: "燃料単価 (1Lあたり)",
+        lbl_annual_maint: "年間保守点検・燃料入替費",
+        lbl_outage_hours: "年間想定緊急停止時間 (h/年)",
+        helper_loss_sum: "🧮 1時間あたりの停電損失額 かんたん逆算ミニ計算機",
+        lbl_daily_sales: "1日の平均売上高",
+        lbl_daily_op: "1日の稼働時間 (h)",
+        lbl_extra_loss: "1時間あたり廃棄ロス・人件費・違約金",
+        lbl_calc_hourly: "算出損失額:",
+        btn_apply_loss: "停電損失額へ反映",
+        lbl_hourly_loss: "1時間あたりの操業停止・事業中断損失額",
+        helper_advanced: "⚙️ 詳細オプション設定（UPS・燃料補給・N+1冗長・戸数割り・リース比較）",
+        lbl_fuel_type: "燃料種別（法令メモ連動）",
+        fuel_diesel: "軽油（指定数量目安1,000L）",
+        fuel_heavy: "A重油（指定数量目安2,000L）",
+        fuel_gas: "LPガス・都市ガス",
+        lbl_refuel_cycle: "燃料補給サイクル (時間/回)",
+        lbl_redundancy: "構成タイプ（冗長性）",
+        red_single: "1台構成 (コスト重視 / SPOFあり)",
+        red_nplus1: "N+1冗長構成 (可用性重視)",
+        lbl_households: "総戸数・対象人数（任意）",
+        lbl_ups_cost: "UPS併用・蓄電池交換想定費（期間合計）",
+        lbl_tank_cap: "タンク容量目安 (L・単独稼働計算)",
+        lbl_lease_monthly: "月額リース費用（任意比較）",
+        lbl_lease_years: "リース契約年数 (年)",
+        lbl_bcp_tags: "稟議用 BCP重要目的タグ（複数選択可）",
+        tag_life: "人命安全・医療・ライフライン維持",
+        tag_law: "法令・自治体BCP指針遵守",
+        tag_trust: "顧客・取引先からの信頼維持",
+        tag_supply: "サプライチェーン・重要データ保護",
+        btn_save_plan: "💾 このBCPプランを保存・比較に追加",
+        btn_copy_ringi: "📋 稟議用テキストをコピー",
+        btn_export_csv: "📊 CSV出力 (Excel対応)",
+        btn_print_report: "🖨️ 稟議書として印刷/PDF保存",
+        sec_result_title: "2. 停電損失回避・長期TCO・投資回収ROI 試算結果",
+        kpi_req_kw: "安全余裕率反映 必要出力",
+        kpi_achieve_rate: "必須目標稼働 達成率",
+        kpi_bat_cap: "必要蓄電池カタログ容量",
+        kpi_bat_sub: "実効容量率(DoD)逆算値",
+        kpi_fuel_vol: "必要備蓄燃料量 / 燃料費",
+        kpi_tco: "長期TCO（総保有コスト）",
+        kpi_avoided_loss: "期間累積 停電損失防衛額",
+        kpi_payback: "実質投資回収目安 / 防災スコア",
+        bar_heading: "📊 未導入時の最悪シナリオ（不作為リスク）vs 実質投資額",
+        bar_loss_lbl: "未導入時の1回目標時間停電 直接損失額",
+        bar_inv_lbl: "設備実質初期投資額（補助金反映後）",
+        disclaimer_result: "【免責事項】算出される必要電力量・蓄電容量・備蓄燃料量・TCO・損失回避額・投資回収期間等の試算結果は入力値に基づく参考目安であり、正確性や非常時の設備稼働を保証するものではありません。実際の防災・BCP設備選定・施工・消防法等の法令確認・投資判断および利用に伴う損害やトラブルの責任はすべてユーザー自身に帰属します。",
+        sec_saved_title: "3. 保存済みBCP設備プラン一覧比較（自動バッジ付与）",
+        btn_clear_all: "全削除",
+        th_plan: "プラン名", th_mode: "電源 / 冗長", th_spec: "出力/時間", th_tco: "長期TCO",
+        th_payback: "回収年数", th_score: "スコア", th_act: "操作",
+        badge_cheap: "最安", badge_fast: "最短回収", badge_score: "最高スコア",
+        seo_h2: "非常用発電機 容量 燃料 計算・産業用 蓄電池 停電 稼働時間 計算・BCP 事業継続 損失額 シミュレーション 実務解説＆FAQ",
+        seo_p1: "本ツールは、工場・オフィス・病院・福祉施設・データセンター・マンション管理組合のBCP（事業継続計画）策定や非常用電源・防災設備の投資稟議を即断するための無料・ブラウザ完結の停電 損失 計算 ツール（business continuity roi calculator / emergency power sizing calculator）です。外部サーバーへのデータ送信は一切なく、社内機密の売上・損失額も安心して試算できます。",
+        seo_h3_logic: "計算ロジックと実務での活用メリット",
+        seo_li1: "非常用発電機 容量 燃料 計算（backup generator fuel consumption calculator）：重要負荷電力（kW）にモーターや空調の起動電流（安全余裕率1.2〜1.5倍）を掛け合わせ、目標連続稼働時間（72時間・168時間等）に必要な備蓄燃料量（L）と燃料コストを自動算出します。",
+        seo_li2: "産業用 蓄電池 停電 稼働時間 計算（off grid battery backup runtime calculator）：カタログ容量を100%使い切れないリチウムイオン蓄電池の特性（放電深度DoD・変換ロス）を実効容量率として逆算し、導入後の容量不足を防ぎます。",
+        seo_li3: "BCP 事業継続 損失額 シミュレーション＆非常用電源 投資回収 TCO 比較（downtime cost calculator）：1年・5年・10年・15年の長期TCO（総保有コスト）と累積停電損失防衛額を同時算出し、未導入時の不作為リスクと投資額を明確に比較できます。",
+        seo_h3_faq: "よくある質問（FAQ）",
+        faq_q1: "Q1. 入力した売上高や設備費用のデータは外部に保存されますか？",
+        faq_a1: "いいえ。すべての計算とプラン保存はお使いのブラウザ内（localStorage）のみで完結します。外部APIやサーバーへの通信は一切行わないため、社外秘の稟議データも安全にご利用いただけます。",
+        faq_q2: "Q2. 停電1時間あたりの損失額が分からない場合はどうすればよいですか？",
+        faq_a2: "上部の「業種別ワンタップ初期値プリセット」を押して参考値を読み込むか、「停電損失額かんたん逆算ミニ計算機」に日商と稼働時間を入力して自動算出してください。",
+        faq_q3: "Q3. 非常用発電機の燃料備蓄で消防法アラートが出た場合は？",
+        faq_a3: "軽油1,000L以上、重油2,000L以上など各国の指定数量を超える備蓄には、管轄消防署への届出や危険物取扱者の選任、防油堤の設置等が必要になる場合があります。必ず専門業者および所轄官庁にご確認ください。",
+        footer_terms: "利用規約・免責事項",
+        privacy_link: "プライバシーポリシー",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "利用規約・法的免責事項",
+        terms_body1: "1. 免責事項：本ツールが提供するすべての計算結果・シミュレーション・CSV・印刷用レポートは入力値に基づく参考目安であり、運営者はその完全性・正確性・特定目的への適合性を一切保証しません。実際の設備設計・施工・消防法等の法的手続きは必ず専門業者・管轄官庁へご確認ください。本ツールの利用により生じた直接的・間接的損害について、運営者は一切の責任を負いません。",
+        terms_body2: "2. データの保存と広告：入力されたプランデータはすべてお使いの端末（ブラウザのlocalStorage）内にのみ保存され、開発者サーバーへ送信されることはありません。本ツールは完全無料で提供され、Google AdSense による広告配信を利用する場合があります。お問い合わせ先：kasimayu@orion.ocn.ne.jp",
+        btn_close: "閉じる",
+        alert_diesel: "⚠️ 【消防法・危険物規制メモ】軽油の備蓄が1,000L以上（指定数量目安）に達しています。消防署への届出・専用タンク・危険物取扱者の選任等が必要になる場合があります。",
+        alert_heavy: "⚠️ 【消防法・危険物規制メモ】重油の備蓄が2,000L以上（指定数量目安）に達しています。管轄消防署・専門業者へ保安基準をご確認ください。",
+        alert_gas: "ℹ️ 【ガス設備メモ】LPガス・都市ガス仕様は配管耐震・供給継続性・バルク貯槽の保安距離を専門業者にご確認ください。",
+        dyn_total_kwh: "必要総電力量: {kwh} kWh",
+        dyn_fuel_cost: "燃料備蓄コスト: {cost}",
+        dyn_single_out: "1回目標時間停電時: {loss}",
+        dyn_payback_1: "約 {yr} 年 (1回停電で回収可)",
+        dyn_payback_n: "約 {yr} 年 (損益分岐点目安)",
+        dyn_score: "BCP強靱化スコア: {sc} / 100点",
+        dyn_per_unit: "1世帯/1人あたり月額: {cost}",
+        dyn_tank_run: "タンク単独稼働: {h}h",
+        dyn_refuel_days: "補給前提連続: 約{d}日",
+        dyn_lease_cmp: "【リース比較({y}年)】リース総額(OPEX): {lt} vs 買切り同期間TCO(CAPEX): {bt}",
+        msg_saved: "BCPプランを端末内に保存しました",
+        msg_copied: "クリップボードにコピーしました",
+        msg_csv_done: "CSVファイルをダウンロードしました",
+        msg_load_applied: "負荷電力を反映しました",
+        msg_loss_applied: "1時間あたりの停電損失額を反映しました",
+        share_text: "【BCP非常用電源・停電損失ROIシミュレータ v2】発電機・蓄電池の必要容量・燃料・長期TCO・投資回収年数をブラウザ完結で即計算＆稟議書PDF化！",
+        btn_load: "読込", btn_del: "削除",
+        empty_plans: "保存されたプランはまだありません。上のフォームから保存すると比較・バッジ判定ができます。"
+      },
+      "en": {
+        page_title: "Business Continuity (BCP), Backup Power & Shelter ROI Calc v2 | Emergency Power Sizing & Downtime Cost Calculator",
+        app_h1: "Business Continuity (BCP), Backup Power & Shelter ROI Calc v2 (Emergency Power Sizing & Downtime Cost Calculator)",
+        app_sub: "Free Offline Backup Generator Fuel Consumption, Battery Runtime & TCO ROI Calculator",
+        btn_share: "Share with Colleagues",
+        print_title: "BCP Backup Power & Shelter ROI Executive Summary Report",
+        preset_heading: "⚡ Quick Facility Presets (Tap to load realistic reference values & adjust)",
+        preset_office: "Small Office (15kW / 72h)",
+        preset_factory: "Mid Factory (100kW / 72h)",
+        preset_hospital: "Hospital / Care (80kW / 168h)",
+        preset_mansion: "Condo Common Area (20kW / 72h)",
+        preset_server: "Server Room (50kW / 48h)",
+        sec_input_title: "1. BCP Equipment, Load & Downtime Inputs",
+        lbl_power_mode: "Backup Power System Type",
+        mode_gen: "Generator Only", mode_bat: "Industrial Battery Only", mode_hyb: "Hybrid (Battery + Gen)",
+        lbl_tco_years: "TCO (Total Cost of Ownership) Period",
+        yr_1: "1 Yr", yr_5: "5 Yrs", yr_10: "10 Yrs", yr_15: "15 Yrs",
+        lbl_plan_name: "Site / BCP Plan Name (Memo)",
+        def_plan_name: "HQ Building 72h BCP Plan",
+        helper_load_sum: "➕ Critical Equipment Load Adder (Priority A/B/C, up to 5 items)",
+        pri_a: "A: Critical", pri_b: "B: Essential", pri_c: "C: Comfort",
+        def_eq_1: "Servers & Telecom", def_eq_2: "Emergency Lights & PCs", def_eq_3: "HVAC & Refrigeration",
+        ph_eq_1: "e.g., Servers & Telecom", ph_eq_2: "e.g., Emergency Lights & PCs", ph_eq_3: "e.g., HVAC & Refrigeration",
+        ph_eq_4: "e.g., Water Pumps & Lifts", ph_eq_5: "e.g., Other Critical Loads",
+        lbl_pri_sum_a: "A Only:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "Total:",
+        btn_apply_a: "Apply A", btn_apply_ab: "Apply A+B", btn_apply_load: "Apply Total",
+        lbl_load_kw: "Critical Load Power (kW)",
+        lbl_safety_factor: "Inrush Current / Safety Factor (x)",
+        lbl_target_hours: "Target Continuous Runtime (Hours)",
+        lbl_battery_dod: "Battery Usable Capacity DoD (%)",
+        lbl_init_cost: "Initial Equipment & Install Cost",
+        lbl_subsidy: "Subsidy / Tax Credit / Insurance Discount",
+        lbl_fuel_rate: "Generator Fuel Consumption (L/hr)",
+        lbl_fuel_price: "Fuel Unit Price (per Liter)",
+        lbl_annual_maint: "Annual Maintenance & Fuel Refresh",
+        lbl_outage_hours: "Expected Annual Outage Hours (h/yr)",
+        helper_loss_sum: "🧮 Hourly Downtime Cost Reverse Mini-Calculator",
+        lbl_daily_sales: "Average Daily Revenue",
+        lbl_daily_op: "Daily Operating Hours (h)",
+        lbl_extra_loss: "Hourly Spoilage, Labor & Penalty Loss",
+        lbl_calc_hourly: "Calculated Hourly Loss:",
+        btn_apply_loss: "Apply to Downtime Cost",
+        lbl_hourly_loss: "Hourly Business Interruption / Downtime Cost",
+        helper_advanced: "⚙️ Advanced Options (UPS, Refuel Cycle, N+1, Per-Unit Cost, Lease Compare)",
+        lbl_fuel_type: "Fuel Type (Safety Note)",
+        fuel_diesel: "Diesel (1,000L threshold)",
+        fuel_heavy: "Heavy Oil (2,000L threshold)",
+        fuel_gas: "LP Gas / City Gas",
+        lbl_refuel_cycle: "Refuel Cycle (Hours/Refuel)",
+        lbl_redundancy: "Architecture (Redundancy)",
+        red_single: "Single Unit (Cost / SPOF Risk)",
+        red_nplus1: "N+1 Redundant (High Availability)",
+        lbl_households: "Total Units / Headcount (Optional)",
+        lbl_ups_cost: "UPS & Battery Replacement Cost (Period)",
+        lbl_tank_cap: "Tank Capacity (L, Standalone Runtime)",
+        lbl_lease_monthly: "Monthly Lease Fee (Optional)",
+        lbl_lease_years: "Lease Contract Years",
+        lbl_bcp_tags: "Executive Proposal BCP Purpose Tags",
+        tag_life: "Life Safety, Medical & Lifeline Continuity",
+        tag_law: "Regulatory & BCP Compliance",
+        tag_trust: "Customer & Stakeholder Trust",
+        tag_supply: "Supply Chain & Critical Data Protection",
+        btn_save_plan: "💾 Save Plan to Compare",
+        btn_copy_ringi: "📋 Copy Executive Proposal",
+        btn_export_csv: "📊 Export CSV (Excel)",
+        btn_print_report: "🖨️ Print / Save PDF Report",
+        sec_result_title: "2. Downtime Loss Avoidance, TCO & ROI Results",
+        kpi_req_kw: "Required Output (with Margin)",
+        kpi_achieve_rate: "Target Runtime Achievement",
+        kpi_bat_cap: "Required Battery Rated Capacity",
+        kpi_bat_sub: "Adjusted for DoD & Losses",
+        kpi_fuel_vol: "Required Fuel / Storage Cost",
+        kpi_tco: "Long-Term TCO",
+        kpi_avoided_loss: "Cumulative Loss Avoided",
+        kpi_payback: "Est. Payback / Resilience Score",
+        bar_heading: "📊 Worst-Case Outage Loss (Inaction Risk) vs. Net Investment",
+        bar_loss_lbl: "Direct Loss in Single Target Outage",
+        bar_inv_lbl: "Net Initial Equipment Investment",
+        disclaimer_result: "[Disclaimer] All calculated power ratings, battery capacities, fuel volumes, TCO, avoided losses, and ROI payback figures are reference estimates based on user inputs and do not guarantee accuracy or emergency operation. Users assume full responsibility for equipment selection, compliance, and investment decisions.",
+        sec_saved_title: "3. Saved BCP Plans Comparison (Auto Badges)",
+        btn_clear_all: "Clear All",
+        th_plan: "Plan", th_mode: "Type / Red.", th_spec: "Output/Hrs", th_tco: "TCO",
+        th_payback: "Payback", th_score: "Score", th_act: "Actions",
+        badge_cheap: "Lowest TCO", badge_fast: "Fastest ROI", badge_score: "Top Score",
+        seo_h2: "Emergency Power Sizing Calculator, Backup Generator Fuel Consumption Calculator & BCP ROI Guide / FAQ",
+        seo_p1: "This free browser-based downtime cost calculator and business continuity roi calculator helps facility managers, factories, hospitals, data centers, and condo boards evaluate backup generators, industrial batteries, and disaster shelters completely offline.",
+        seo_h3_logic: "Calculation Logic & Benefits",
+        seo_li1: "Backup Generator Fuel Consumption Calculator: Multiplies critical load (kW) by motor startup safety factor (1.2x–1.5x) to determine required generator capacity and total fuel reserve (L).",
+        seo_li2: "Off Grid Battery Backup Runtime Calculator: Accounts for Depth of Discharge (DoD) and inverter losses to prevent premature battery depletion.",
+        seo_li3: "Downtime Cost Calculator & TCO ROI: Evaluates 1, 5, 10, and 15-year TCO against cumulative avoided losses for executive approval.",
+        seo_h3_faq: "Frequently Asked Questions (FAQ)",
+        faq_q1: "Q1. Is my financial or facility data sent to an external server?",
+        faq_a1: "No. All calculations and saved plans stay strictly inside your browser's localStorage.",
+        faq_q2: "Q2. What if I don't know my hourly downtime loss?",
+        faq_a2: "Tap one of the facility presets above or use the Hourly Downtime Cost Reverse Mini-Calculator.",
+        faq_q3: "Q3. What does the fuel storage fire code alert mean?",
+        faq_a3: "Storing fuel above regulatory thresholds (e.g., 1,000L diesel / 2,000L heavy oil) may require permits, dedicated tanks, or certified handlers. Verify locally.",
+        footer_terms: "Terms & Disclaimer",
+        privacy_link: "Privacy Policy",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "Terms of Use & Legal Disclaimer",
+        terms_body1: "1. Disclaimer: All calculations, CSV exports, and printable reports are reference estimates. The developer assumes no liability for direct or indirect damages arising from use of this tool. Always consult licensed engineers and local authorities.",
+        terms_body2: "2. Local Storage & Ads: All saved plans remain strictly inside your browser's localStorage and are never uploaded to external servers. This free tool may display Google AdSense ads. Contact: kasimayu@orion.ocn.ne.jp",
+        btn_close: "Close",
+        alert_diesel: "⚠️ [Fire Code Note] Diesel storage >= 1,000L. Local fire permits, dedicated tanks, or certified handlers may be required.",
+        alert_heavy: "⚠️ [Fire Code Note] Heavy oil storage >= 2,000L. Please verify local hazardous material regulations.",
+        alert_gas: "ℹ️ [Gas Note] Verify seismic shutoff, supply continuity, and bulk tank safety clearance with certified contractors.",
+        dyn_total_kwh: "Total Energy Needed: {kwh} kWh",
+        dyn_fuel_cost: "Fuel Reserve Cost: {cost}",
+        dyn_single_out: "Single Target Outage Loss: {loss}",
+        dyn_payback_1: "~{yr} yrs (Recouped in 1 outage)",
+        dyn_payback_n: "~{yr} yrs (Est. Break-even)",
+        dyn_score: "BCP Resilience Score: {sc} / 100",
+        dyn_per_unit: "Per-unit monthly cost: {cost}",
+        dyn_tank_run: "Tank standalone: {h}h",
+        dyn_refuel_days: "With refuel: ~{d} days",
+        dyn_lease_cmp: "[Lease Compare ({y}y)] Lease Total (OPEX): {lt} vs. Purchase TCO (CAPEX): {bt}",
+        msg_saved: "BCP plan saved locally",
+        msg_copied: "Copied to clipboard",
+        msg_csv_done: "CSV file downloaded",
+        msg_load_applied: "Critical load applied",
+        msg_loss_applied: "Hourly downtime cost applied",
+        share_text: "Business Continuity (BCP) & Backup Power ROI Calc v2 — Size generators, batteries, fuel & TCO ROI offline!",
+        btn_load: "Load", btn_del: "Del",
+        empty_plans: "No saved plans yet. Save a scenario above to compare options."
+      },
+      "zh": {
+        page_title: "企业BCP应急电源与防灾设备停电损失及ROI计算器 v2 | 备用发电机燃料与储能容量测算",
+        app_h1: "企业BCP应急电源与防灾设备「停电损失规避与投资回报ROI」速算器 v2",
+        app_sub: "完全免费浏览器版 — 备用发电机容量燃料计算、工业储能续航与长期TCO分析",
+        btn_share: "推荐给同事/合作伙伴",
+        print_title: "BCP应急电源与防灾设备 投资回报ROI 审批摘要报告",
+        preset_heading: "⚡ 行业与设施规模一键预设（点击后微调即可）",
+        preset_office: "小型办公室 (15kW / 72h)",
+        preset_factory: "中型工厂 (100kW / 72h)",
+        preset_hospital: "医院/养老院 (80kW / 168h)",
+        preset_mansion: "公寓公共区域 (20kW / 72h)",
+        preset_server: "服务器机房 (50kW / 48h)",
+        sec_input_title: "1. BCP设备、负载与停电损失参数输入",
+        lbl_power_mode: "应急电源系统类型",
+        mode_gen: "仅应急发电机", mode_bat: "仅工业储能电池", mode_hyb: "混合系统",
+        lbl_tco_years: "TCO（总拥有成本）测算周期",
+        yr_1: "1年", yr_5: "5年", yr_10: "10年", yr_15: "15年",
+        lbl_plan_name: "网点/BCP方案名称（备注）",
+        def_plan_name: "总部大楼 72小时BCP保障方案",
+        helper_load_sum: "➕ 关键设备负载累加小窗（优先级A/B/C，最多5项）",
+        pri_a: "A: 不可停机", pri_b: "B: 业务维持", pri_c: "C: 舒适性",
+        def_eq_1: "服务器与通信设备", def_eq_2: "应急照明与办公电脑", def_eq_3: "空调与冷藏设备",
+        ph_eq_1: "例：服务器与通信设备", ph_eq_2: "例：应急照明与办公电脑", ph_eq_3: "例：空调与冷藏设备",
+        ph_eq_4: "例：给水泵与电梯", ph_eq_5: "例：其他关键设备",
+        lbl_pri_sum_a: "仅A:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "全负载:",
+        btn_apply_a: "应用A", btn_apply_ab: "应用A+B", btn_apply_load: "应用全负载",
+        lbl_load_kw: "需维持的关键负载功率 (kW)",
+        lbl_safety_factor: "启动电流/安全冗余系数 (倍)",
+        lbl_target_hours: "目标连续供电时间 (小时)",
+        lbl_battery_dod: "储能电池有效放电深度 DoD (%)",
+        lbl_init_cost: "设备与安装初始总投资",
+        lbl_subsidy: "补贴/税收优惠/保费折扣额",
+        lbl_fuel_rate: "发电机油耗率 (升/小时)",
+        lbl_fuel_price: "燃料单价 (每升)",
+        lbl_annual_maint: "年度维护保养与燃料更换费",
+        lbl_outage_hours: "年均预计紧急停电时长 (h/年)",
+        helper_loss_sum: "🧮 每小时停电损失快捷反算器",
+        lbl_daily_sales: "日均营业额",
+        lbl_daily_op: "每日运营时长 (h)",
+        lbl_extra_loss: "每小时报废损耗/人工/违约金",
+        lbl_calc_hourly: "测算每小时损失:",
+        btn_apply_loss: "应用到停电损失",
+        lbl_hourly_loss: "每小时停产/业务中断直接损失额",
+        helper_advanced: "⚙️ 高级选项（UPS、补油周期、N+1冗余、户均分摊、租赁对比）",
+        lbl_fuel_type: "燃料类型（法规提示联动）",
+        fuel_diesel: "柴油（参考阈值1,000L）",
+        fuel_heavy: "重油（参考阈值2,000L）",
+        fuel_gas: "液化气/天然气",
+        lbl_refuel_cycle: "燃料补给周期 (小时/次)",
+        lbl_redundancy: "架构类型（冗余度）",
+        red_single: "单机配置 (成本优先 / 单点风险)",
+        red_nplus1: "N+1冗余配置 (高可用性)",
+        lbl_households: "总户数/人数（可选）",
+        lbl_ups_cost: "UPS及电池更换预算（周期合计）",
+        lbl_tank_cap: "油箱容量参考 (L・单独续航)",
+        lbl_lease_monthly: "月租赁费用（可选对比）",
+        lbl_lease_years: "租赁合同年限 (年)",
+        lbl_bcp_tags: "审批汇报用 BCP核心价值标签（可多选）",
+        tag_life: "人员生命安全与医疗生命线保障",
+        tag_law: "法律法规与BCP合规要求",
+        tag_trust: "维护客户与供应链商业信誉",
+        tag_supply: "核心数据中心与供应链连续性",
+        btn_save_plan: "💾 保存此BCP方案至对比列表",
+        btn_copy_ringi: "📋 复制审批对比报告",
+        btn_export_csv: "📊 导出CSV (Excel)",
+        btn_print_report: "🖨️ 打印/保存PDF报告",
+        sec_result_title: "2. 停电损失规避、长期TCO与投资回报ROI 测算结果",
+        kpi_req_kw: "含安全冗余所需输出功率",
+        kpi_achieve_rate: "目标续航达成率",
+        kpi_bat_cap: "所需储能电池标称容量",
+        kpi_bat_sub: "按有效容量率(DoD)反算",
+        kpi_fuel_vol: "所需储备燃料量 / 燃料费",
+        kpi_tco: "长期TCO（总拥有成本）",
+        kpi_avoided_loss: "周期累计规避停电损失",
+        kpi_payback: "预计回本周期 / 防灾韧性评分",
+        bar_heading: "📊 最坏停电场景（不作为风险）vs 实际净投资额",
+        bar_loss_lbl: "未配置设备时单次停电直接损失",
+        bar_inv_lbl: "设备实际净初始投资额",
+        disclaimer_result: "【免责声明】本工具测算的功率、电池容量、燃料储备、TCO、规避损失及投资回收期仅供参考，不构成对设备实际运行或数据准确性的保证。实际选型、消防合规及投资决策责任均由用户自行承担。",
+        sec_saved_title: "3. 已保存BCP设备方案对比表（自动徽章）",
+        btn_clear_all: "清空全部",
+        th_plan: "方案名称", th_mode: "电源 / 冗余", th_spec: "功率/时长", th_tco: "长期TCO",
+        th_payback: "回本年数", th_score: "评分", th_act: "操作",
+        badge_cheap: "最低TCO", badge_fast: "最快回本", badge_score: "最高评分",
+        seo_h2: "备用发电机容量燃料计算、工业储能停电续航与企业BCP停电损失模拟指南及FAQ",
+        seo_p1: "本工具专为企业总务、工厂厂长、医院及物业管理处打造，完全免费在浏览器内离线测算应急发电机油耗、工业储能电池续航及长期TCO投资回报。",
+        seo_h3_logic: "计算逻辑与实用优势",
+        seo_li1: "应急发电机容量与燃料计算：综合电机启动冲击电流安全系数（1.2~1.5倍），精准估算72小时或168小时连续供电所需储油量。",
+        seo_li2: "工业储能电池停电续航测算：考虑电池放电深度（DoD）与逆变损耗，避免实际停电时电量提前耗尽。",
+        seo_li3: "BCP停电损失模拟与TCO对比：支持1年/5年/10年/15年总拥有成本与累计规避损失对比。",
+        seo_h3_faq: "常见问题（FAQ）",
+        faq_q1: "Q1. 输入的营业额或设备费用会上传到外部服务器吗？",
+        faq_a1: "不会。所有计算与方案保存均仅在您的浏览器本地（localStorage）完成。",
+        faq_q2: "Q2. 不清楚每小时停电损失额怎么办？",
+        faq_a2: "可点击顶部行业预设按钮，或使用“每小时停电损失快捷反算器”自动计算。",
+        faq_q3: "Q3. 出现燃料储备消防提示时怎么办？",
+        faq_a3: "超过当地消防法规规定数量（如柴油1,000L/重油2,000L）可能需要备案或专用储油设施，请咨询当地消防部门。",
+        footer_terms: "使用条款与免责声明",
+        privacy_link: "隐私政策",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "使用条款与法律免责声明",
+        terms_body1: "1. 免责声明：本应用提供的所有测算结果、CSV与打印报告仅供参考，开发者不对因使用本工具产生的任何直接或间接损失负责。",
+        terms_body2: "2. 数据存储与广告：所有方案数据仅保存在您的浏览器本地存储（localStorage）中。本应用完全免费，可能展示 Google AdSense 广告。联系邮箱：kasimayu@orion.ocn.ne.jp",
+        btn_close: "关闭",
+        alert_diesel: "⚠️ 【消防法规提示】柴油储备≥1,000L，可能需要向当地消防部门备案或配备专用油罐。",
+        alert_heavy: "⚠️ 【消防法规提示】重油储备≥2,000L，请确认当地危险品安全管理规定。",
+        alert_gas: "ℹ️ 【燃气设备提示】请向专业工程商确认管道抗震及燃气储罐安全距离。",
+        dyn_total_kwh: "所需总电量: {kwh} kWh",
+        dyn_fuel_cost: "燃料储备成本: {cost}",
+        dyn_single_out: "单次目标时长停电损失: {loss}",
+        dyn_payback_1: "约 {yr} 年 (单次停电即可回本)",
+        dyn_payback_n: "约 {yr} 年 (预计盈亏平衡点)",
+        dyn_score: "BCP防灾韧性评分: {sc} / 100分",
+        dyn_per_unit: "每户/每人月均: {cost}",
+        dyn_tank_run: "油箱单独续航: {h}h",
+        dyn_refuel_days: "补给前提连续: 约{d}天",
+        dyn_lease_cmp: "【租赁对比({y}年)】租赁总额(OPEX): {lt} vs 买断同期TCO(CAPEX): {bt}",
+        msg_saved: "BCP方案已保存至本地",
+        msg_copied: "已复制到剪贴板",
+        msg_csv_done: "CSV文件已下载",
+        msg_load_applied: "已应用负载功率",
+        msg_loss_applied: "已应用每小时停电损失",
+        share_text: "【企业BCP应急电源与停电损失ROI计算器 v2】浏览器离线测算发电机燃料、储能容量与长期TCO！",
+        btn_load: "加载", btn_del: "删除",
+        empty_plans: "暂无已保存方案，请在上方输入参数后点击保存进行对比。"
+      },
+      "ko": {
+        page_title: "기업 BCP 비상발전기·산업용 ESS 정전 손실 회피 및 투자회수 ROI 계산기 v2",
+        app_h1: "기업 BCP 비상전원·방재설비「정전 손실 회피 및 투자회수 ROI」즉시 시뮬레이터 v2",
+        app_sub: "무료 브라우저 완결형 — 비상발전기 용량·연료 계산 및 장기 TCO 분석",
+        btn_share: "동료·거래처에 공유하기",
+        print_title: "BCP 비상전원·방재설비 투자회수 ROI 품의 요약 보고서",
+        preset_heading: "⚡ 업종·시설 규모별 원클릭 초기값 프리셋",
+        preset_office: "소규모 오피스 (15kW / 72h)",
+        preset_factory: "중규모 공장 (100kW / 72h)",
+        preset_hospital: "병원·요양시설 (80kW / 168h)",
+        preset_mansion: "아파트 공용부 (20kW / 72h)",
+        preset_server: "서버실·전산실 (50kW / 48h)",
+        sec_input_title: "1. BCP 설비·부하·정전 손실 조건 입력",
+        lbl_power_mode: "비상전원 설비 유형",
+        mode_gen: "비상발전기 단독", mode_bat: "산업용 ESS 단독", mode_hyb: "하이브리드 병용",
+        lbl_tco_years: "TCO(총소유비용) 산출 기간",
+        yr_1: "1년", yr_5: "5년", yr_10: "10년", yr_15: "15년",
+        lbl_plan_name: "사업장·BCP 플랜명 (메모)",
+        def_plan_name: "본사 빌딩 72시간 BCP 대책안",
+        helper_load_sum: "➕ 중요 설비 부하 합산 소창 (우선순위 A/B/C, 최대 5행)",
+        pri_a: "A: 정지 불가", pri_b: "B: 업무 유지", pri_c: "C: 쾌적성",
+        def_eq_1: "서버·통신 장비", def_eq_2: "비상조명·업무용 PC", def_eq_3: "공조기·냉장설비",
+        ph_eq_1: "예: 서버·통신 장비", ph_eq_2: "예: 비상조명·업무용 PC", ph_eq_3: "예: 공조기·냉장설비",
+        ph_eq_4: "예: 급수펌프·승강기", ph_eq_5: "예: 기타 중요 설비",
+        lbl_pri_sum_a: "A만:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "전체:",
+        btn_apply_a: "A 반영", btn_apply_ab: "A+B 반영", btn_apply_load: "전체 반영",
+        lbl_load_kw: "유지할 중요 부하 전력 (kW)",
+        lbl_safety_factor: "기동전류·안전 여유율 (배)",
+        lbl_target_hours: "목표 연속 가동시간 (시간)",
+        lbl_battery_dod: "배터리 실효 용량률 DoD (%)",
+        lbl_init_cost: "설비·공사 초기 도입 비용",
+        lbl_subsidy: "보조금·세제혜택·보험 할인액",
+        lbl_fuel_rate: "발전기 연료 소비율 (L/시간)",
+        lbl_fuel_price: "연료 단가 (1L당)",
+        lbl_annual_maint: "연간 유지보수·연료 교체비",
+        lbl_outage_hours: "연간 예상 비상 정전시간 (h/년)",
+        helper_loss_sum: "🧮 시간당 정전 손실액 간편 역산 미니 계산기",
+        lbl_daily_sales: "일평균 매출액",
+        lbl_daily_op: "일일 가동시간 (h)",
+        lbl_extra_loss: "시간당 폐기손실·인건비·위약금",
+        lbl_calc_hourly: "산출 손실액:",
+        btn_apply_loss: "정전 손실액에 반영",
+        lbl_hourly_loss: "시간당 조업중단·사업중단 손실액",
+        helper_advanced: "⚙️ 상세 옵션 (UPS·연료보급·N+1 이중화·세대분담·리스 비교)",
+        lbl_fuel_type: "연료 종류 (법규 메모 연동)",
+        fuel_diesel: "경유 (기준 1,000L)",
+        fuel_heavy: "중유 (기준 2,000L)",
+        fuel_gas: "LP가스·도시가스",
+        lbl_refuel_cycle: "연료 보급 주기 (시간/회)",
+        lbl_redundancy: "구성 유형 (이중화)",
+        red_single: "단일 구성 (비용 우선 / SPOF)",
+        red_nplus1: "N+1 이중화 구성 (가용성 우선)",
+        lbl_households: "총 세대수·대상 인원 (선택)",
+        lbl_ups_cost: "UPS 병용·배터리 교체 비용 (기간 합계)",
+        lbl_tank_cap: "탱크 용량 기준 (L·단독 가동)",
+        lbl_lease_monthly: "월 리스 비용 (선택 비교)",
+        lbl_lease_years: "리스 계약 연수 (년)",
+        lbl_bcp_tags: "품의서용 BCP 핵심 목적 태그",
+        tag_life: "인명 안전·의료·라이프라인 유지",
+        tag_law: "법령·BCP 지침 준수",
+        tag_trust: "고객·거래처 신뢰도 유지",
+        tag_supply: "공급망·핵심 데이터 보호",
+        btn_save_plan: "💾 이 BCP 플랜 저장 및 비교",
+        btn_copy_ringi: "📋 품의용 텍스트 복사",
+        btn_export_csv: "📊 CSV 내보내기 (Excel)",
+        btn_print_report: "🖨️ 인쇄/PDF 저장",
+        sec_result_title: "2. 정전 손실 회피·장기 TCO·투자회수 ROI 결과",
+        kpi_req_kw: "안전여유율 반영 필요 출력",
+        kpi_achieve_rate: "목표 가동 달성률",
+        kpi_bat_cap: "필요 배터리 카탈로그 용량",
+        kpi_bat_sub: "실효용량률(DoD) 역산치",
+        kpi_fuel_vol: "필요 비축 연료량 / 연료비",
+        kpi_tco: "장기 TCO (총소유비용)",
+        kpi_avoided_loss: "기간 누적 정전 손실 방어액",
+        kpi_payback: "실질 투자회수 기간 / 방재 점수",
+        bar_heading: "📊 미도입 시 최악 시나리오 vs 실질 투자액",
+        bar_loss_lbl: "미도입 시 1회 정전 직접 손실액",
+        bar_inv_lbl: "설비 실질 초기 투자액",
+        disclaimer_result: "[면책조항] 산출된 필요 전력량, 배터리 용량, 비축 연료량, TCO, 손실 회피액 및 투자회수 기간은 참고치이며 정확성이나 비상시 설비 가동을 보장하지 않습니다.",
+        sec_saved_title: "3. 저장된 BCP 설비 플랜 비교표 (자동 배지)",
+        btn_clear_all: "전체 삭제",
+        th_plan: "플랜명", th_mode: "전원 / 이중화", th_spec: "출력/시간", th_tco: "장기 TCO",
+        th_payback: "회수연수", th_score: "점수", th_act: "관리",
+        badge_cheap: "최저TCO", badge_fast: "최단회수", badge_score: "최고점수",
+        seo_h2: "비상발전기 용량 연료 계산·산업용 ESS 정전 가동시간·BCP TCO 시뮬레이션 가이드 및 FAQ",
+        seo_p1: "본 도구는 기업, 공장, 병원, 데이터센터의 BCP 수립 및 비상전원 투자 품의를 위해 설계된 무료 오프라인 정전 손실·ROI 계산기입니다.",
+        seo_h3_logic: "계산 로직 및 활용 장점",
+        seo_li1: "비상발전기 용량 및 연료 계산: 안전여유율(1.2~1.5배)을 반영해 72시간·168시간 가동에 필요한 비축 연료량을 산출합니다.",
+        seo_li2: "산업용 축전지 정전 가동시간 계산: 방전심도(DoD)를 역산하여 용량 부족을 예방합니다.",
+        seo_li3: "BCP 손실액 시뮬레이션 및 TCO 비교: 1·5·10·15년 장기 총소유비용과 손실 방어액을 비교합니다.",
+        seo_h3_faq: "자주 묻는 질문 (FAQ)",
+        faq_q1: "Q1. 입력 데이터가 외부 서버에 저장되나요?",
+        faq_a1: "아니요. 모든 계산과 저장은 브라우저 내부(localStorage)에서만 처리됩니다.",
+        faq_q2: "Q2. 시간당 정전 손실액을 모를 때는?",
+        faq_a2: "상단 업종별 프리셋을 누르거나 역산 미니 계산기를 사용하세요.",
+        faq_q3: "Q3. 소방법 알림이 표시되면 어떻게 하나요?",
+        faq_a3: "경유 1,000L 이상, 중유 2,000L 이상 등은 관할 소방서 및 전문 업체에 확인하시기 바랍니다.",
+        footer_terms: "이용약관 및 면책조항",
+        privacy_link: "개인정보처리방침",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "이용약관 및 법적 면책조항",
+        terms_body1: "1. 면책조항: 본 앱의 모든 계산 결과와 리포트는 참고 자료이며 운영자는 정확성을 보장하지 않습니다.",
+        terms_body2: "2. 데이터 저장 및 광고: 입력된 데이터는 localStorage에만 저장됩니다. 무료 서비스로 Google AdSense 광고가 표시될 수 있습니다. 문의: kasimayu@orion.ocn.ne.jp",
+        btn_close: "닫기",
+        alert_diesel: "⚠️ [소방법 메모] 경유 비축량이 1,000L 이상입니다. 신고 및 안전 기준을 확인하세요.",
+        alert_heavy: "⚠️ [소방법 메모] 중유 비축량이 2,000L 이상입니다. 관할 소방서에 확인하세요.",
+        alert_gas: "ℹ️ [가스 메모] 배관 내진 및 탱크 안전거리를 전문 업체에 확인하세요.",
+        dyn_total_kwh: "필요 총 전력량: {kwh} kWh",
+        dyn_fuel_cost: "연료 비축 비용: {cost}",
+        dyn_single_out: "1회 목표시간 정전 시: {loss}",
+        dyn_payback_1: "약 {yr} 년 (1회 정전으로 회수)",
+        dyn_payback_n: "약 {yr} 년 (손익분기점 예상)",
+        dyn_score: "BCP 강인화 점수: {sc} / 100점",
+        dyn_per_unit: "1세대/1인당 월: {cost}",
+        dyn_tank_run: "탱크 단독: {h}h",
+        dyn_refuel_days: "보급 전제: 약{d}일",
+        dyn_lease_cmp: "[리스 비교({y}년)] 리스 총액(OPEX): {lt} vs 구매 TCO(CAPEX): {bt}",
+        msg_saved: "BCP 플랜이 저장되었습니다",
+        msg_copied: "클립보드에 복사되었습니다",
+        msg_csv_done: "CSV 파일이 다운로드되었습니다",
+        msg_load_applied: "부하 전력을 반영했습니다",
+        msg_loss_applied: "시간당 정전 손실액을 반영했습니다",
+        share_text: "기업 BCP 비상전원·정전 손실 ROI 시뮬레이터 v2 — 발전기 연료, 배터리 용량, TCO를 브라우저에서 즉시 계산!",
+        btn_load: "불러오기", btn_del: "삭제",
+        empty_plans: "저장된 플랜이 없습니다. 위에서 저장하면 비교할 수 있습니다."
+      },
+      "es": {
+        page_title: "Calculadora ROI BCP, Energía de Respaldo y Refugios v2",
+        app_h1: "Simulador ROI BCP, Energía de Respaldo y Refugios v2",
+        app_sub: "Cálculo gratuito offline de generadores, baterías industriales y TCO",
+        btn_share: "Compartir",
+        print_title: "Informe Ejecutivo ROI de Energía de Respaldo BCP",
+        preset_heading: "⚡ Preajustes rápidos por instalación",
+        preset_office: "Oficina (15kW / 72h)", preset_factory: "Fábrica (100kW / 72h)",
+        preset_hospital: "Hospital (80kW / 168h)", preset_mansion: "Edificio (20kW / 72h)",
+        preset_server: "Servidores (50kW / 48h)",
+        sec_input_title: "1. Datos de Equipos, Carga y Pérdidas",
+        lbl_power_mode: "Tipo de sistema",
+        mode_gen: "Solo Generador", mode_bat: "Solo Batería", mode_hyb: "Híbrido",
+        lbl_tco_years: "Período TCO",
+        yr_1: "1 Año", yr_5: "5 Años", yr_10: "10 Años", yr_15: "15 Años",
+        lbl_plan_name: "Nombre del Plan", def_plan_name: "Sede Plan BCP 72h",
+        helper_load_sum: "➕ Sumador de carga crítica (A/B/C, máx. 5)",
+        pri_a: "A: Crítico", pri_b: "B: Esencial", pri_c: "C: Confort",
+        def_eq_1: "Servidores", def_eq_2: "Iluminación/PC", def_eq_3: "Climatización",
+        ph_eq_1: "Servidores", ph_eq_2: "Iluminación/PC", ph_eq_3: "Climatización", ph_eq_4: "Bombas", ph_eq_5: "Otros",
+        lbl_pri_sum_a: "Solo A:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "Total:",
+        btn_apply_a: "Aplicar A", btn_apply_ab: "Aplicar A+B", btn_apply_load: "Aplicar Total",
+        lbl_load_kw: "Carga crítica (kW)", lbl_safety_factor: "Factor de seguridad (x)",
+        lbl_target_hours: "Autonomía objetivo (h)", lbl_battery_dod: "DoD batería (%)",
+        lbl_init_cost: "Inversión inicial", lbl_subsidy: "Subvención / Descuento",
+        lbl_fuel_rate: "Consumo (L/h)", lbl_fuel_price: "Precio combustible (/L)",
+        lbl_annual_maint: "Mantenimiento anual", lbl_outage_hours: "Horas corte/año (h)",
+        helper_loss_sum: "🧮 Mini-calculadora de pérdida/hora",
+        lbl_daily_sales: "Ventas diarias", lbl_daily_op: "Horas/día", lbl_extra_loss: "Pérdida extra/h",
+        lbl_calc_hourly: "Pérdida/h:", btn_apply_loss: "Aplicar",
+        lbl_hourly_loss: "Costo por hora de apagón",
+        helper_advanced: "⚙️ Opciones avanzadas (UPS, Repostaje, N+1, Leasing)",
+        lbl_fuel_type: "Combustible", fuel_diesel: "Diésel (1.000L)", fuel_heavy: "Fuelóleo (2.000L)", fuel_gas: "Gas",
+        lbl_refuel_cycle: "Ciclo repostaje (h)", lbl_redundancy: "Redundancia",
+        red_single: "1 unidad (SPOF)", red_nplus1: "N+1 Redundante",
+        lbl_households: "Unidades / Personas", lbl_ups_cost: "Costo UPS/baterías",
+        lbl_tank_cap: "Tanque (L)", lbl_lease_monthly: "Leasing mensual", lbl_lease_years: "Años leasing",
+        lbl_bcp_tags: "Etiquetas BCP", tag_life: "Seguridad", tag_law: "Normativa", tag_trust: "Confianza", tag_supply: "Datos/Cadena",
+        btn_save_plan: "💾 Guardar plan", btn_copy_ringi: "📋 Copiar informe",
+        btn_export_csv: "📊 Exportar CSV", btn_print_report: "🖨️ Imprimir / PDF",
+        sec_result_title: "2. Resultados de Simulación TCO y ROI",
+        kpi_req_kw: "Potencia requerida", kpi_achieve_rate: "Cumplimiento objetivo",
+        kpi_bat_cap: "Capacidad batería", kpi_bat_sub: "Ajustado por DoD",
+        kpi_fuel_vol: "Combustible / Costo", kpi_tco: "TCO Largo Plazo",
+        kpi_avoided_loss: "Pérdida evitada acum.", kpi_payback: "Retorno / Puntuación BCP",
+        bar_heading: "📊 Peor escenario sin respaldo vs. Inversión neta",
+        bar_loss_lbl: "Pérdida directa 1 corte", bar_inv_lbl: "Inversión inicial neta",
+        disclaimer_result: "[Aviso Legal] Los cálculos son estimaciones referenciales y no garantizan exactitud ni operación real.",
+        sec_saved_title: "3. Comparativa de Planes Guardados", btn_clear_all: "Borrar todo",
+        th_plan: "Plan", th_mode: "Tipo", th_spec: "Potencia/h", th_tco: "TCO", th_payback: "Retorno", th_score: "Puntos", th_act: "Acción",
+        badge_cheap: "Menor TCO", badge_fast: "ROI rápido", badge_score: "Top Score",
+        seo_h2: "Guía de generadores de emergencia, baterías y ROI BCP / FAQ",
+        seo_p1: "Herramienta gratuita offline para calcular combustible de generadores, autonomía de baterías y TCO.",
+        seo_h3_logic: "Lógica de cálculo",
+        seo_li1: "Cálculo de generadores y combustible con margen de arranque.",
+        seo_li2: "Autonomía de baterías industriales ajustada por DoD.",
+        seo_li3: "Comparativa TCO a 1, 5, 10 y 15 años frente a pérdidas evitadas.",
+        seo_h3_faq: "Preguntas frecuentes (FAQ)",
+        faq_q1: "Q1. ¿Se envían datos a servidores?", faq_a1: "No, todo se guarda en localStorage.",
+        faq_q2: "Q2. ¿No conoce su pérdida por hora?", faq_a2: "Use un preajuste o la mini-calculadora.",
+        faq_q3: "Q3. ¿Qué significa la alerta de combustible?", faq_a3: "Más de 1.000L diésel / 2.000L fuelóleo pueden requerir permisos.",
+        footer_terms: "Términos y Aviso Legal", privacy_link: "Política de Privacidad",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "Términos y Aviso Legal",
+        terms_body1: "1. Estimaciones orientativas sin garantía de exactitud.",
+        terms_body2: "2. Datos locales en navegador. Anuncios Google AdSense. Contacto: kasimayu@orion.ocn.ne.jp",
+        btn_close: "Cerrar",
+        alert_diesel: "⚠️ Diésel >= 1.000L. Verifique permisos locales.",
+        alert_heavy: "⚠️ Fuelóleo >= 2.000L. Verifique normativa.",
+        alert_gas: "ℹ️ Verifique seguridad de tuberías y tanques de gas.",
+        dyn_total_kwh: "Energía: {kwh} kWh", dyn_fuel_cost: "Costo: {cost}",
+        dyn_single_out: "1 corte: {loss}", dyn_payback_1: "~{yr} años (1 corte)",
+        dyn_payback_n: "~{yr} años", dyn_score: "Score BCP: {sc}/100",
+        dyn_per_unit: "Por unidad/mes: {cost}", dyn_tank_run: "Tanque solo: {h}h",
+        dyn_refuel_days: "Con repostaje: ~{d}d",
+        dyn_lease_cmp: "[Leasing {y}a] OPEX: {lt} vs CAPEX TCO: {bt}",
+        msg_saved: "Guardado localmente", msg_copied: "Copiado", msg_csv_done: "CSV descargado",
+        msg_load_applied: "Carga aplicada", msg_loss_applied: "Pérdida aplicada",
+        share_text: "Calculadora ROI BCP Energía de Respaldo v2",
+        btn_load: "Cargar", btn_del: "Borrar", empty_plans: "No hay planes guardados."
+      },
+      "pt": {
+        page_title: "Calculadora ROI BCP, Energia de Reserva e Abrigos v2",
+        app_h1: "Simulador ROI BCP, Energia de Reserva e Abrigos v2",
+        app_sub: "Cálculo gratuito offline de geradores, baterias e TCO",
+        btn_share: "Compartilhar", print_title: "Relatório Executivo ROI BCP",
+        preset_heading: "⚡ Predefinições rápidas",
+        preset_office: "Escritório (15kW / 72h)", preset_factory: "Fábrica (100kW / 72h)",
+        preset_hospital: "Hospital (80kW / 168h)", preset_mansion: "Condomínio (20kW / 72h)",
+        preset_server: "Servidores (50kW / 48h)",
+        sec_input_title: "1. Dados de Equipamentos e Perdas",
+        lbl_power_mode: "Tipo de sistema", mode_gen: "Gerador", mode_bat: "Bateria", mode_hyb: "Híbrido",
+        lbl_tco_years: "Período TCO", yr_1: "1 Ano", yr_5: "5 Anos", yr_10: "10 Anos", yr_15: "15 Anos",
+        lbl_plan_name: "Nome do Plano", def_plan_name: "Sede Plano BCP 72h",
+        helper_load_sum: "➕ Somador de carga (A/B/C, máx. 5)",
+        pri_a: "A: Crítico", pri_b: "B: Essencial", pri_c: "C: Conforto",
+        def_eq_1: "Servidores", def_eq_2: "Iluminação/PC", def_eq_3: "Climatização",
+        ph_eq_1: "Servidores", ph_eq_2: "Iluminação/PC", ph_eq_3: "Climatização", ph_eq_4: "Bombas", ph_eq_5: "Outros",
+        lbl_pri_sum_a: "A:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "Total:",
+        btn_apply_a: "Aplicar A", btn_apply_ab: "Aplicar A+B", btn_apply_load: "Aplicar Total",
+        lbl_load_kw: "Carga crítica (kW)", lbl_safety_factor: "Fator de segurança (x)",
+        lbl_target_hours: "Autonomia alvo (h)", lbl_battery_dod: "DoD bateria (%)",
+        lbl_init_cost: "Investimento inicial", lbl_subsidy: "Subsídio / Desconto",
+        lbl_fuel_rate: "Consumo (L/h)", lbl_fuel_price: "Preço combustível (/L)",
+        lbl_annual_maint: "Manutenção anual", lbl_outage_hours: "Horas queda/ano (h)",
+        helper_loss_sum: "🧮 Mini-calculadora de perda/hora",
+        lbl_daily_sales: "Faturamento/dia", lbl_daily_op: "Horas/dia", lbl_extra_loss: "Perda extra/h",
+        lbl_calc_hourly: "Perda/h:", btn_apply_loss: "Aplicar",
+        lbl_hourly_loss: "Custo por hora de blecaute",
+        helper_advanced: "⚙️ Opções avançadas (UPS, Reabastecimento, N+1, Leasing)",
+        lbl_fuel_type: "Combustível", fuel_diesel: "Diesel (1.000L)", fuel_heavy: "Óleo (2.000L)", fuel_gas: "Gás",
+        lbl_refuel_cycle: "Ciclo reabastecimento (h)", lbl_redundancy: "Redundância",
+        red_single: "1 unidade (SPOF)", red_nplus1: "N+1 Redundante",
+        lbl_households: "Unidades / Pessoas", lbl_ups_cost: "Custo UPS/baterias",
+        lbl_tank_cap: "Tanque (L)", lbl_lease_monthly: "Leasing mensal", lbl_lease_years: "Anos leasing",
+        lbl_bcp_tags: "Tags BCP", tag_life: "Segurança", tag_law: "Conformidade", tag_trust: "Confiança", tag_supply: "Dados/Cadeia",
+        btn_save_plan: "💾 Salvar plano", btn_copy_ringi: "📋 Copiar relatório",
+        btn_export_csv: "📊 Exportar CSV", btn_print_report: "🖨️ Imprimir / PDF",
+        sec_result_title: "2. Resultados TCO e ROI",
+        kpi_req_kw: "Potência necessária", kpi_achieve_rate: "Atingimento alvo",
+        kpi_bat_cap: "Capacidade bateria", kpi_bat_sub: "Ajustado por DoD",
+        kpi_fuel_vol: "Combustível / Custo", kpi_tco: "TCO Longo Prazo",
+        kpi_avoided_loss: "Perda evitada acum.", kpi_payback: "Retorno / Score BCP",
+        bar_heading: "📊 Pior cenário sem backup vs. Investimento líquido",
+        bar_loss_lbl: "Perda direta 1 queda", bar_inv_lbl: "Investimento inicial líquido",
+        disclaimer_result: "[Aviso Legal] Os cálculos são estimativas referenciais sem garantia de exatidão.",
+        sec_saved_title: "3. Comparativo de Planos Salvos", btn_clear_all: "Limpar tudo",
+        th_plan: "Plano", th_mode: "Tipo", th_spec: "Potência/h", th_tco: "TCO", th_payback: "Retorno", th_score: "Score", th_act: "Ação",
+        badge_cheap: "Menor TCO", badge_fast: "ROI rápido", badge_score: "Top Score",
+        seo_h2: "Guia de geradores, baterias e ROI BCP / FAQ",
+        seo_p1: "Ferramenta gratuita offline para calcular combustível, autonomia e TCO.",
+        seo_h3_logic: "Lógica de cálculo",
+        seo_li1: "Cálculo de geradores e combustível com margem de partida.",
+        seo_li2: "Autonomia de baterias ajustada por DoD.",
+        seo_li3: "Comparativo TCO de 1, 5, 10 e 15 anos.",
+        seo_h3_faq: "Perguntas frequentes (FAQ)",
+        faq_q1: "Q1. Os dados vão para servidores?", faq_a1: "Não, apenas localStorage.",
+        faq_q2: "Q2. Não sabe a perda por hora?", faq_a2: "Use um preajuste ou a mini-calculadora.",
+        faq_q3: "Q3. E o alerta de combustível?", faq_a3: "Acima de 1.000L diesel / 2.000L óleo pode exigir licença.",
+        footer_terms: "Termos e Aviso Legal", privacy_link: "Política de Privacidade",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "Termos e Aviso Legal",
+        terms_body1: "1. Estimativas orientativas sem garantia.",
+        terms_body2: "2. Dados locais. Anúncios Google AdSense. Contato: kasimayu@orion.ocn.ne.jp",
+        btn_close: "Fechar",
+        alert_diesel: "⚠️ Diesel >= 1.000L. Verifique licenças.",
+        alert_heavy: "⚠️ Óleo >= 2.000L. Verifique normas.",
+        alert_gas: "ℹ️ Verifique segurança do gás.",
+        dyn_total_kwh: "Energia: {kwh} kWh", dyn_fuel_cost: "Custo: {cost}",
+        dyn_single_out: "1 queda: {loss}", dyn_payback_1: "~{yr} anos (1 queda)",
+        dyn_payback_n: "~{yr} anos", dyn_score: "Score BCP: {sc}/100",
+        dyn_per_unit: "Por unidade/mês: {cost}", dyn_tank_run: "Tanque só: {h}h",
+        dyn_refuel_days: "Com reabast.: ~{d}d",
+        dyn_lease_cmp: "[Leasing {y}a] OPEX: {lt} vs CAPEX TCO: {bt}",
+        msg_saved: "Salvo localmente", msg_copied: "Copiado", msg_csv_done: "CSV baixado",
+        msg_load_applied: "Carga aplicada", msg_loss_applied: "Perda aplicada",
+        share_text: "Calculadora ROI BCP Energia de Reserva v2",
+        btn_load: "Carregar", btn_del: "Excluir", empty_plans: "Nenhum plano salvo."
+      },
+      "fr": {
+        page_title: "Calculateur ROI PCA/BCP, Groupe Électrogène et Batterie v2",
+        app_h1: "Simulateur ROI PCA/BCP, Énergie de Secours et Abris v2",
+        app_sub: "Calcul gratuit hors ligne de groupe électrogène, batterie et TCO",
+        btn_share: "Partager", print_title: "Rapport Exécutif ROI PCA/BCP",
+        preset_heading: "⚡ Préréglages rapides",
+        preset_office: "Bureau (15kW / 72h)", preset_factory: "Usine (100kW / 72h)",
+        preset_hospital: "Hôpital (80kW / 168h)", preset_mansion: "Immeuble (20kW / 72h)",
+        preset_server: "Serveurs (50kW / 48h)",
+        sec_input_title: "1. Paramètres Équipements et Pertes",
+        lbl_power_mode: "Type de système", mode_gen: "Groupe seul", mode_bat: "Batterie seule", mode_hyb: "Hybride",
+        lbl_tco_years: "Période TCO", yr_1: "1 An", yr_5: "5 Ans", yr_10: "10 Ans", yr_15: "15 Ans",
+        lbl_plan_name: "Nom du Plan", def_plan_name: "Siège Plan PCA 72h",
+        helper_load_sum: "➕ Additionneur de charge (A/B/C, max. 5)",
+        pri_a: "A: Critique", pri_b: "B: Essentiel", pri_c: "C: Confort",
+        def_eq_1: "Serveurs", def_eq_2: "Éclairage/PC", def_eq_3: "Climatisation",
+        ph_eq_1: "Serveurs", ph_eq_2: "Éclairage/PC", ph_eq_3: "Climatisation", ph_eq_4: "Pompes", ph_eq_5: "Autres",
+        lbl_pri_sum_a: "A:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "Total:",
+        btn_apply_a: "Appliquer A", btn_apply_ab: "Appliquer A+B", btn_apply_load: "Appliquer Total",
+        lbl_load_kw: "Charge critique (kW)", lbl_safety_factor: "Marge sécurité (x)",
+        lbl_target_hours: "Autonomie cible (h)", lbl_battery_dod: "DoD batterie (%)",
+        lbl_init_cost: "Investissement initial", lbl_subsidy: "Subvention / Remise",
+        lbl_fuel_rate: "Conso (L/h)", lbl_fuel_price: "Prix carburant (/L)",
+        lbl_annual_maint: "Maintenance annuelle", lbl_outage_hours: "Coupures/an (h)",
+        helper_loss_sum: "🧮 Mini-calculateur perte/heure",
+        lbl_daily_sales: "CA/jour", lbl_daily_op: "Heures/jour", lbl_extra_loss: "Perte extra/h",
+        lbl_calc_hourly: "Perte/h:", btn_apply_loss: "Appliquer",
+        lbl_hourly_loss: "Coût horaire de coupure",
+        helper_advanced: "⚙️ Options avancées (UPS, Ravitaillement, N+1, Leasing)",
+        lbl_fuel_type: "Carburant", fuel_diesel: "Gazole (1 000L)", fuel_heavy: "Fioul (2 000L)", fuel_gas: "Gaz",
+        lbl_refuel_cycle: "Cycle ravitaillement (h)", lbl_redundancy: "Redondance",
+        red_single: "1 unité (SPOF)", red_nplus1: "N+1 Redondant",
+        lbl_households: "Unités / Personnes", lbl_ups_cost: "Coût UPS/batteries",
+        lbl_tank_cap: "Cuve (L)", lbl_lease_monthly: "Loyer mensuel", lbl_lease_years: "Ans leasing",
+        lbl_bcp_tags: "Objectifs PCA", tag_life: "Sécurité", tag_law: "Conformité", tag_trust: "Confiance", tag_supply: "Données",
+        btn_save_plan: "💾 Enregistrer", btn_copy_ringi: "📋 Copier rapport",
+        btn_export_csv: "📊 Exporter CSV", btn_print_report: "🖨️ Imprimer / PDF",
+        sec_result_title: "2. Résultats TCO et ROI",
+        kpi_req_kw: "Puissance requise", kpi_achieve_rate: "Atteinte cible",
+        kpi_bat_cap: "Capacité batterie", kpi_bat_sub: "Ajusté DoD",
+        kpi_fuel_vol: "Carburant / Coût", kpi_tco: "TCO Long Terme",
+        kpi_avoided_loss: "Pertes évitées", kpi_payback: "Retour / Score PCA",
+        bar_heading: "📊 Pire scénario sans secours vs. Investissement net",
+        bar_loss_lbl: "Perte directe 1 coupure", bar_inv_lbl: "Investissement net",
+        disclaimer_result: "[Clause] Les calculs sont indicatifs sans garantie d'exactitude.",
+        sec_saved_title: "3. Plans Enregistrés", btn_clear_all: "Tout effacer",
+        th_plan: "Plan", th_mode: "Type", th_spec: "Puissance/h", th_tco: "TCO", th_payback: "Retour", th_score: "Score", th_act: "Action",
+        badge_cheap: "TCO min", badge_fast: "ROI rapide", badge_score: "Top Score",
+        seo_h2: "Guide groupes électrogènes, batteries et ROI PCA / FAQ",
+        seo_p1: "Outil gratuit hors ligne pour calculer carburant, autonomie et TCO.",
+        seo_h3_logic: "Logique de calcul",
+        seo_li1: "Calcul de carburant avec marge de démarrage.",
+        seo_li2: "Autonomie batterie ajustée selon DoD.",
+        seo_li3: "Comparatif TCO sur 1, 5, 10 et 15 ans.",
+        seo_h3_faq: "FAQ",
+        faq_q1: "Q1. Données envoyées ?", faq_a1: "Non, localStorage uniquement.",
+        faq_q2: "Q2. Perte horaire inconnue ?", faq_a2: "Utilisez un préréglage ou le calculateur.",
+        faq_q3: "Q3. Alerte carburant ?", faq_a3: "Plus de 1 000L gazole / 2 000L fioul peuvent exiger une déclaration.",
+        footer_terms: "Conditions & Mentions", privacy_link: "Politique de Confidentialité",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "Conditions & Mentions Légales",
+        terms_body1: "1. Estimations indicatives sans garantie.",
+        terms_body2: "2. Stockage local. Annonces Google AdSense. Contact: kasimayu@orion.ocn.ne.jp",
+        btn_close: "Fermer",
+        alert_diesel: "⚠️ Gazole >= 1 000L. Vérifiez la réglementation.",
+        alert_heavy: "⚠️ Fioul >= 2 000L. Vérifiez les normes.",
+        alert_gas: "ℹ️ Vérifiez la sécurité gaz.",
+        dyn_total_kwh: "Énergie: {kwh} kWh", dyn_fuel_cost: "Coût: {cost}",
+        dyn_single_out: "1 coupure: {loss}", dyn_payback_1: "~{yr} ans (1 coupure)",
+        dyn_payback_n: "~{yr} ans", dyn_score: "Score PCA: {sc}/100",
+        dyn_per_unit: "Par unité/mois: {cost}", dyn_tank_run: "Cuve seule: {h}h",
+        dyn_refuel_days: "Avec ravitaillement: ~{d}j",
+        dyn_lease_cmp: "[Leasing {y}a] OPEX: {lt} vs CAPEX TCO: {bt}",
+        msg_saved: "Enregistré localement", msg_copied: "Copié", msg_csv_done: "CSV téléchargé",
+        msg_load_applied: "Charge appliquée", msg_loss_applied: "Perte appliquée",
+        share_text: "Simulateur ROI PCA/BCP Énergie de Secours v2",
+        btn_load: "Charger", btn_del: "Suppr.", empty_plans: "Aucun plan enregistré."
+      },
+      "de": {
+        page_title: "BCP Notstromaggregat, Industriespeicher & ROI-Rechner v2",
+        app_h1: "BCP Notstrom- & Schutzraum-ROI-Rechner v2",
+        app_sub: "Kostenloser Offline-Rechner für Generatoren, Batterien & TCO",
+        btn_share: "Teilen", print_title: "BCP-Notstrom ROI-Entscheidungsvorlage",
+        preset_heading: "⚡ Schnellvorlagen",
+        preset_office: "Büro (15kW / 72h)", preset_factory: "Werk (100kW / 72h)",
+        preset_hospital: "Klinik (80kW / 168h)", preset_mansion: "Wohnanlage (20kW / 72h)",
+        preset_server: "Server (50kW / 48h)",
+        sec_input_title: "1. Anlagen- & Ausfalldaten",
+        lbl_power_mode: "Systemtyp", mode_gen: "Generator", mode_bat: "Batterie", mode_hyb: "Hybrid",
+        lbl_tco_years: "TCO-Zeitraum", yr_1: "1 Jahr", yr_5: "5 Jahre", yr_10: "10 Jahre", yr_15: "15 Jahre",
+        lbl_plan_name: "Planname", def_plan_name: "Hauptgebäude 72h BCP",
+        helper_load_sum: "➕ Lastrechner (A/B/C, max. 5)",
+        pri_a: "A: Kritisch", pri_b: "B: Wichtig", pri_c: "C: Komfort",
+        def_eq_1: "Server", def_eq_2: "Licht/PC", def_eq_3: "Klima/Kühlung",
+        ph_eq_1: "Server", ph_eq_2: "Licht/PC", ph_eq_3: "Klima", ph_eq_4: "Pumpen", ph_eq_5: "Sonstiges",
+        lbl_pri_sum_a: "A:", lbl_pri_sum_ab: "A+B:", lbl_mini_total: "Summe:",
+        btn_apply_a: "A übernehmen", btn_apply_ab: "A+B übernehmen", btn_apply_load: "Summe übernehmen",
+        lbl_load_kw: "Kritische Last (kW)", lbl_safety_factor: "Sicherheitsfaktor (x)",
+        lbl_target_hours: "Ziel-Laufzeit (h)", lbl_battery_dod: "Batterie-DoD (%)",
+        lbl_init_cost: "Anfangsinvestition", lbl_subsidy: "Förderung / Rabatt",
+        lbl_fuel_rate: "Verbrauch (L/h)", lbl_fuel_price: "Preis (/L)",
+        lbl_annual_maint: "Wartung/Jahr", lbl_outage_hours: "Ausfall/Jahr (h)",
+        helper_loss_sum: "🧮 Mini-Rechner Ausfallkosten/h",
+        lbl_daily_sales: "Tagesumsatz", lbl_daily_op: "Stunden/Tag", lbl_extra_loss: "Zusatzverlust/h",
+        lbl_calc_hourly: "Verlust/h:", btn_apply_loss: "Übernehmen",
+        lbl_hourly_loss: "Stündliche Ausfallkosten",
+        helper_advanced: "⚙️ Erweiterte Optionen (USV, Nachtanken, N+1, Leasing)",
+        lbl_fuel_type: "Kraftstoff", fuel_diesel: "Diesel (1.000L)", fuel_heavy: "Heizöl (2.000L)", fuel_gas: "Gas",
+        lbl_refuel_cycle: "Tankzyklus (h)", lbl_redundancy: "Redundanz",
+        red_single: "1 Einheit (SPOF)", red_nplus1: "N+1 Redundant",
+        lbl_households: "Einheiten / Personen", lbl_ups_cost: "USV/Batteriekosten",
+        lbl_tank_cap: "Tank (L)", lbl_lease_monthly: "Leasing/Monat", lbl_lease_years: "Leasingjahre",
+        lbl_bcp_tags: "BCP-Zwecke", tag_life: "Sicherheit", tag_law: "Compliance", tag_trust: "Vertrauen", tag_supply: "Daten",
+        btn_save_plan: "💾 Speichern", btn_copy_ringi: "📋 Bericht kopieren",
+        btn_export_csv: "📊 CSV Export", btn_print_report: "🖨️ Drucken / PDF",
+        sec_result_title: "2. TCO- & ROI-Ergebnisse",
+        kpi_req_kw: "Erf. Leistung", kpi_achieve_rate: "Zielerreichung",
+        kpi_bat_cap: "Batteriekapazität", kpi_bat_sub: "Inkl. DoD",
+        kpi_fuel_vol: "Kraftstoff / Kosten", kpi_tco: "Langfrist-TCO",
+        kpi_avoided_loss: "Vermiedener Schaden", kpi_payback: "Amortisation / Score",
+        bar_heading: "📊 Schlimmstfall ohne Backup vs. Netto-Investition",
+        bar_loss_lbl: "Direktschaden 1 Ausfall", bar_inv_lbl: "Netto-Investition",
+        disclaimer_result: "[Hinweis] Alle Berechnungen sind unverbindliche Schätzungen ohne Gewähr.",
+        sec_saved_title: "3. Gespeicherte Pläne", btn_clear_all: "Alle löschen",
+        th_plan: "Plan", th_mode: "Typ", th_spec: "kW/h", th_tco: "TCO", th_payback: "Amort.", th_score: "Score", th_act: "Aktion",
+        badge_cheap: "Niedr. TCO", badge_fast: "Schnell ROI", badge_score: "Top Score",
+        seo_h2: "Leitfaden für Notstromaggregate, Speicher & BCP-ROI / FAQ",
+        seo_p1: "Kostenloser Offline-Rechner für Kraftstoff, Batterielaufzeit und TCO.",
+        seo_h3_logic: "Berechnungslogik",
+        seo_li1: "Kraftstoffberechnung inkl. Anlaufreserve.",
+        seo_li2: "Batterielaufzeit inkl. DoD.",
+        seo_li3: "TCO-Vergleich über 1, 5, 10 und 15 Jahre.",
+        seo_h3_faq: "FAQ",
+        faq_q1: "Q1. Datenübertragung?", faq_a1: "Nein, nur localStorage.",
+        faq_q2: "Q2. Ausfallkosten unbekannt?", faq_a2: "Vorlage oder Mini-Rechner nutzen.",
+        faq_q3: "Q3. Brandschutz-Hinweis?", faq_a3: "Über 1.000L Diesel / 2.000L Heizöl ggf. genehmigungspflichtig.",
+        footer_terms: "Bedingungen & Haftung", privacy_link: "Datenschutz",
+        footer_copy: "© 2026 BCP Backup Power & Shelter ROI Calc. All Rights Reserved.",
+        terms_title: "Nutzungsbedingungen & Haftungsausschluss",
+        terms_body1: "1. Alle Werte sind unverbindliche Richtwerte.",
+        terms_body2: "2. Lokale Speicherung. Google AdSense Werbung. Kontakt: kasimayu@orion.ocn.ne.jp",
+        btn_close: "Schließen",
+        alert_diesel: "⚠️ Diesel >= 1.000L. Auflagen prüfen.",
+        alert_heavy: "⚠️ Heizöl >= 2.000L. Vorschriften prüfen.",
+        alert_gas: "ℹ️ Gassicherheit prüfen.",
+        dyn_total_kwh: "Energie: {kwh} kWh", dyn_fuel_cost: "Kosten: {cost}",
+        dyn_single_out: "1 Ausfall: {loss}", dyn_payback_1: "~{yr} J. (1 Ausfall)",
+        dyn_payback_n: "~{yr} J.", dyn_score: "BCP-Score: {sc}/100",
+        dyn_per_unit: "Pro Einheit/Mon.: {cost}", dyn_tank_run: "Tank allein: {h}h",
+        dyn_refuel_days: "Mit Nachtanken: ~{d}T",
+        dyn_lease_cmp: "[Leasing {y}J] OPEX: {lt} vs CAPEX TCO: {bt}",
+        msg_saved: "Lokal gespeichert", msg_copied: "Kopiert", msg_csv_done: "CSV geladen",
+        msg_load_applied: "Last übernommen", msg_loss_applied: "Verlust übernommen",
+        share_text: "BCP Notstrom- & ROI-Rechner v2",
+        btn_load: "Laden", btn_del: "Löschen", empty_plans: "Keine Pläne gespeichert."
+      }
+    };
+const PRESETS = {
+      office:   { mode: "generator", kw: 15,  sf: 1.2,  hrs: 72,  dod: 85, cost: 4200000,  sub: 800000,  frate: 4.5,  fprice: 160, maint: 150000, outh: 10, hloss: 180000, ftype: "diesel", rcycle: 0,  red: "single", hh: 0,   ups: 0,       tank: 400,  lm: 0, ly: 5 },
+      factory:  { mode: "hybrid",    kw: 100, sf: 1.35, hrs: 72,  dod: 85, cost: 28000000, sub: 6000000, frate: 28.0, fprice: 160, maint: 850000, outh: 12, hloss: 1200000, ftype: "heavy", rcycle: 24, red: "nplus1", hh: 0,   ups: 1500000, tank: 1200, lm: 0, ly: 5 },
+      hospital: { mode: "hybrid",    kw: 80,  sf: 1.3,  hrs: 168, dod: 90, cost: 32000000, sub: 8000000, frate: 22.0, fprice: 160, maint: 900000, outh: 16, hloss: 950000,  ftype: "diesel", rcycle: 48, red: "nplus1", hh: 120, ups: 2000000, tank: 1500, lm: 0, ly: 7 },
+      mansion:  { mode: "battery",   kw: 20,  sf: 1.25, hrs: 72,  dod: 85, cost: 16000000, sub: 3000000, frate: 0,    fprice: 160, maint: 200000, outh: 8,  hloss: 150000,  ftype: "diesel", rcycle: 0,  red: "single", hh: 80,  ups: 1200000, tank: 0,    lm: 0, ly: 10 },
+      server:   { mode: "hybrid",    kw: 50,  sf: 1.2,  hrs: 48,  dod: 90, cost: 19000000, sub: 3500000, frate: 14.0, fprice: 160, maint: 600000, outh: 6,  hloss: 1500000, ftype: "diesel", rcycle: 24, red: "nplus1", hh: 0,   ups: 2500000, tank: 800,  lm: 0, ly: 5 }
+    };
+
+    const STORAGE_KEY_PLANS = "bcp_roi_saved_plans_v2";
+    const STORAGE_KEY_STATE = "bcp_roi_autosave_v2";
+    const STORAGE_KEY_LANG  = "bcp_roi_lang_v2";
+
+    let currentLang = "ja";
+    let currentPowerMode = "generator";
+    let currentTcoYears = 10;
+    let activePresetKey = null;
+
+    function detectSystemLang() {
+      const nav = (navigator.language || "en").toLowerCase();
+      if (nav.startsWith("ja")) return "ja";
+      if (nav.startsWith("zh")) return "zh";
+      if (nav.startsWith("ko")) return "ko";
+      if (nav.startsWith("es")) return "es";
+      if (nav.startsWith("pt")) return "pt";
+      if (nav.startsWith("fr")) return "fr";
+      if (nav.startsWith("de")) return "de";
+      return "en";
+    }
+
+    function t(key) {
+      const dict = translations[currentLang] || translations["en"];
+      return dict[key] || translations["en"][key] || key;
+    }
+
+    function isKnownDefaultText(val, key) {
+      return Object.values(translations).some(d => d[key] === val);
+    }
+
+    function autoCurrencyForLang(lang) {
+      const map = { ja: "¥", zh: "¥", ko: "₩", en: "$", es: "€", fr: "€", de: "€", pt: "R$" };
+      return map[lang] || "$";
+    }
+
+    function updateLanguage(selectedVal, updateCur = false) {
+      const resolved = (selectedVal === "AUTO") ? detectSystemLang() : selectedVal;
+      currentLang = translations[resolved] ? resolved : "en";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = "ltr";
+
+      if (updateCur) {
+        document.getElementById("currency-select").value = autoCurrencyForLang(currentLang);
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key) el.placeholder = t(key);
+      });
+      document.querySelectorAll("[data-default-key]").forEach(el => {
+        const key = el.getAttribute("data-default-key");
+        if (key && (!el.value || isKnownDefaultText(el.value, key))) {
+          el.value = t(key);
+        }
+      });
+      const planEl = document.getElementById("plan-name");
+      if (planEl && activePresetKey) {
+        planEl.value = t("preset_" + activePresetKey);
+      }
+      const titleEl = document.getElementById("page-title");
+      if (titleEl) titleEl.textContent = t("page_title");
+
+      recalculate();
+      renderSavedPlans();
+    }
+
+    function safeNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const v = parseFloat(el.value);
+      if (isNaN(v) || v < 0) return 0;
+      return v;
+    }
+
+    function fmtNum(n) {
+      if (!isFinite(n) || isNaN(n)) return "-";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function fmtMoney(n) {
+      if (!isFinite(n) || isNaN(n)) return "-";
+      const cur = document.getElementById("currency-select").value || "¥";
+      return cur + fmtNum(n);
+    }
+
+    function setPowerMode(mode) {
+      currentPowerMode = mode;
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+      });
+      const fuelWrap = document.getElementById("fuel-fields-wrap");
+      const dodWrap = document.getElementById("dod-field-wrap");
+      const fuelBox = document.getElementById("kpi-fuel-box");
+      const batBox = document.getElementById("kpi-bat-box");
+
+      if (mode === "battery") {
+        fuelWrap.classList.add("hidden");
+        fuelBox.classList.add("hidden");
+        dodWrap.classList.remove("hidden");
+        batBox.classList.remove("hidden");
+      } else if (mode === "generator") {
+        fuelWrap.classList.remove("hidden");
+        fuelBox.classList.remove("hidden");
+        dodWrap.classList.add("hidden");
+        batBox.classList.add("hidden");
+      } else {
+        fuelWrap.classList.remove("hidden");
+        fuelBox.classList.remove("hidden");
+        dodWrap.classList.remove("hidden");
+        batBox.classList.remove("hidden");
+      }
+      recalculate();
+    }
+
+    function setTcoYears(yrs) {
+      currentTcoYears = yrs;
+      document.querySelectorAll(".tco-tab").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.getAttribute("data-years"), 10) === yrs);
+      });
+      recalculate();
+    }
+
+    function updateMiniLoad() {
+      let sumA = 0, sumAB = 0, sumAll = 0;
+      for (let i = 1; i <= 5; i++) {
+        const kw = safeNum("eq-kw-" + i, 0);
+        const pri = document.getElementById("eq-pri-" + i).value;
+        sumAll += kw;
+        if (pri === "A") { sumA += kw; sumAB += kw; }
+        else if (pri === "B") { sumAB += kw; }
+      }
+      document.getElementById("sum-pri-a").textContent = sumA.toFixed(1);
+      document.getElementById("sum-pri-ab").textContent = sumAB.toFixed(1);
+      document.getElementById("mini-load-total").textContent = sumAll.toFixed(1);
+      return { sumA, sumAB, sumAll };
+    }
+
+    function updateMiniLoss() {
+      const sales = safeNum("daily-sales", 0);
+      const opHrs = safeNum("daily-op-hours", 8);
+      const extra = safeNum("extra-hourly-loss", 0);
+      const total = opHrs > 0 ? (sales / opHrs) + extra : extra;
+      document.getElementById("mini-loss-total").textContent = fmtNum(total);
+      return total;
+    }
+
+    function getSimulationData() {
+      const planName = (document.getElementById("plan-name").value || "BCP Plan").trim();
+      const loadKw = safeNum("load-kw", 0);
+      const sf = Math.max(1.0, safeNum("safety-factor", 1.0));
+      const hrs = safeNum("target-hours", 0);
+      const dod = Math.min(100, Math.max(10, safeNum("battery-dod", 85)));
+      const initCost = safeNum("init-cost", 0);
+      const subsidy = safeNum("subsidy-amount", 0);
+      const fuelRate = (currentPowerMode === "battery") ? 0 : safeNum("fuel-rate", 0);
+      const fuelPrice = (currentPowerMode === "battery") ? 0 : safeNum("fuel-price", 0);
+      const annualMaint = safeNum("annual-maint", 0);
+      const annualOutHrs = safeNum("expected-outage-hours", 0);
+      const hourlyLoss = safeNum("hourly-loss", 0);
+
+      const fuelType = document.getElementById("fuel-type").value;
+      const refuelCycle = safeNum("refuel-cycle", 0);
+      const redundancy = document.getElementById("redundancy").value;
+      const households = safeNum("households", 0);
+      const upsCost = safeNum("ups-cost", 0);
+      const tankCap = safeNum("tank-cap", 0) || safeNum("tank-capacity", 0);
+      const leaseMonthly = safeNum("lease-monthly", 0);
+      const leaseYears = safeNum("lease-years", 5);
+
+      const reqKw = loadKw * sf;
+      const totalKwh = reqKw * hrs;
+      const batKwh = (currentPowerMode === "generator") ? 0 : (dod > 0 ? totalKwh / (dod / 100) : 0);
+      const fuelVol = (currentPowerMode === "battery") ? 0 : (fuelRate * hrs);
+      const fuelCost = fuelVol * fuelPrice;
+      const netInitInvest = Math.max(0, initCost - subsidy + fuelCost);
+
+      // 長期TCO計算
+      const batReplace = (currentPowerMode !== "generator" && currentTcoYears >= 10) ? (initCost * 0.25) : 0;
+      const tco = Math.max(0, netInitInvest + (annualMaint * currentTcoYears) + upsCost + batReplace);
+
+      // 停電損失計算
+      const singleOutageLoss = hourlyLoss * hrs;
+      const avoidedLossTotal = hourlyLoss * annualOutHrs * currentTcoYears;
+      const annualNetBenefit = (hourlyLoss * annualOutHrs) - annualMaint;
+      const paybackYears = (netInitInvest <= 0) ? 0 : (annualNetBenefit > 0 ? netInitInvest / annualNetBenefit : null);
+
+      // 達成率・タンク稼働・補給計算
+      let tankStandaloneHrs = null;
+      if (fuelRate > 0 && tankCap > 0) {
+        tankStandaloneHrs = tankCap / fuelRate;
+      }
+      let achieveRate = 100;
+      if (hrs > 0 && currentPowerMode !== "battery" && tankStandaloneHrs !== null && refuelCycle <= 0) {
+        achieveRate = Math.min(100, (tankStandaloneHrs / hrs) * 100);
+      }
+      let refuelDays = null;
+      if (refuelCycle > 0 && hrs > 0) {
+        refuelDays = (Math.max(hrs, refuelCycle * 3)) / 24;
+      }
+
+      // 1世帯/1人あたり月額
+      let perUnitMonthly = null;
+      if (households > 0 && currentTcoYears > 0) {
+        perUnitMonthly = tco / (currentTcoYears * 12) / households;
+      }
+
+      // リース比較（同期間）
+      const leaseTotal = (leaseMonthly > 0 && leaseYears > 0) ? (leaseMonthly * 12 * leaseYears) : 0;
+      const buySameYearsTco = Math.max(0, netInitInvest + (annualMaint * leaseYears) + upsCost);
+
+      // BCPスコア算出
+      let score = 35;
+      if (hrs >= 72) score += 20;
+      if (hrs >= 168) score += 10;
+      if (sf >= 1.2) score += 10;
+      if (currentPowerMode === "hybrid") score += 10;
+      if (redundancy === "nplus1") score += 5;
+      if (singleOutageLoss >= netInitInvest && netInitInvest > 0) score += 10;
+      score = Math.min(100, score);
+
+      return {
+        planName, mode: currentPowerMode, tcoYears: currentTcoYears,
+        loadKw, sf, hrs, dod, initCost, subsidy,
+        fuelRate, fuelPrice, annualMaint, annualOutHrs, hourlyLoss,
+        fuelType, refuelCycle, redundancy, households, upsCost, tankCap, leaseMonthly, leaseYears,
+        reqKw, totalKwh, batKwh, fuelVol, fuelCost, netInitInvest, tco,
+        singleOutageLoss, avoidedLossTotal, paybackYears, achieveRate,
+        tankStandaloneHrs, refuelDays, perUnitMonthly, leaseTotal, buySameYearsTco, score
+      };
+    }
+
+    function autoSaveState() {
+      const state = {
+        mode: currentPowerMode,
+        tcoYears: currentTcoYears,
+        currency: document.getElementById("currency-select").value,
+        fields: {}
+      };
+      document.querySelectorAll("input[id], select[id]").forEach(el => {
+        if (el.id === "lang-select") return;
+        if (el.type === "checkbox") state.fields[el.id] = el.checked;
+        else state.fields[el.id] = el.value;
+      });
+      try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadAutoSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (!raw) return false;
+        const state = JSON.parse(raw);
+        if (state.fields) {
+          Object.keys(state.fields).forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el.type === "checkbox") el.checked = !!state.fields[id];
+            else el.value = state.fields[id];
+          });
+        }
+        if (state.currency) document.getElementById("currency-select").value = state.currency;
+        if (state.tcoYears) currentTcoYears = state.tcoYears;
+        if (state.mode) currentPowerMode = state.mode;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function recalculate() {
+      const d = getSimulationData();
+      document.getElementById("res-req-kw").textContent = d.reqKw.toFixed(1) + " kW";
+      document.getElementById("res-total-kwh").textContent = t("dyn_total_kwh").replace("{kwh}", fmtNum(d.totalKwh));
+
+      document.getElementById("res-achieve-rate").textContent = d.hrs > 0 ? (d.achieveRate.toFixed(1) + "%") : "-";
+      let rtNotes = [];
+      if (d.tankStandaloneHrs !== null) rtNotes.push(t("dyn_tank_run").replace("{h}", d.tankStandaloneHrs.toFixed(1)));
+      if (d.refuelDays !== null) rtNotes.push(t("dyn_refuel_days").replace("{d}", d.refuelDays.toFixed(1)));
+      document.getElementById("res-runtime-note").textContent = rtNotes.length ? rtNotes.join(" / ") : "-";
+
+      document.getElementById("res-bat-kwh").textContent = d.batKwh > 0 ? (fmtNum(d.batKwh) + " kWh") : "-";
+      document.getElementById("res-fuel-vol").textContent = d.fuelVol > 0 ? (fmtNum(d.fuelVol) + " L") : "0 L";
+      document.getElementById("res-fuel-cost").textContent = t("dyn_fuel_cost").replace("{cost}", fmtMoney(d.fuelCost));
+
+      // 燃料アラート細分化
+      const fireAlert = document.getElementById("fire-law-alert");
+      if (d.fuelType === "gas" && currentPowerMode !== "battery") {
+        fireAlert.textContent = t("alert_gas");
+        fireAlert.style.display = "block";
+      } else if (d.fuelType === "heavy" && d.fuelVol >= 2000) {
+        fireAlert.textContent = t("alert_heavy");
+        fireAlert.style.display = "block";
+      } else if (d.fuelType === "diesel" && d.fuelVol >= 1000) {
+        fireAlert.textContent = t("alert_diesel");
+        fireAlert.style.display = "block";
+      } else {
+        fireAlert.style.display = "none";
+      }
+
+      document.getElementById("kpi-tco-title").textContent = `${t("kpi_tco")} (${d.tcoYears}Y)`;
+      document.getElementById("res-tco").textContent = fmtMoney(d.tco);
+      document.getElementById("res-per-unit").textContent = d.perUnitMonthly !== null
+        ? t("dyn_per_unit").replace("{cost}", fmtMoney(d.perUnitMonthly))
+        : "-";
+
+      document.getElementById("res-avoided-loss").textContent = fmtMoney(d.avoidedLossTotal);
+      document.getElementById("res-single-out").textContent = t("dyn_single_out").replace("{loss}", fmtMoney(d.singleOutageLoss));
+
+      if (d.paybackYears === null) {
+        document.getElementById("res-payback").textContent = "-";
+      } else {
+        const pbKey = (d.singleOutageLoss >= d.netInitInvest && d.netInitInvest > 0) ? "dyn_payback_1" : "dyn_payback_n";
+        document.getElementById("res-payback").textContent = t(pbKey).replace("{yr}", d.paybackYears.toFixed(1));
+      }
+      document.getElementById("res-bcp-score").textContent = t("dyn_score").replace("{sc}", d.score);
+
+      // リース比較ボックス
+      const leaseBox = document.getElementById("lease-compare-box");
+      if (d.leaseTotal > 0 && d.leaseYears > 0) {
+        leaseBox.textContent = t("dyn_lease_cmp")
+          .replace("{y}", d.leaseYears)
+          .replace("{lt}", fmtMoney(d.leaseTotal))
+          .replace("{bt}", fmtMoney(d.buySameYearsTco));
+        leaseBox.style.display = "block";
+      } else {
+        leaseBox.style.display = "none";
+      }
+
+      // 棒グラフ対比
+      document.getElementById("bar-loss-val").textContent = fmtMoney(d.singleOutageLoss);
+      document.getElementById("bar-inv-val").textContent = fmtMoney(d.netInitInvest);
+      const maxBar = Math.max(1, d.singleOutageLoss, d.netInitInvest);
+      document.getElementById("bar-loss-fill").style.width = Math.min(100, (d.singleOutageLoss / maxBar) * 100) + "%";
+      document.getElementById("bar-inv-fill").style.width = Math.min(100, (d.netInitInvest / maxBar) * 100) + "%";
+
+      // 印刷メタ情報
+      const printMeta = document.getElementById("print-meta");
+      if (printMeta) {
+        printMeta.textContent = `${d.planName} | ${d.reqKw.toFixed(1)}kW / ${d.hrs}h | ${d.tcoYears}Y TCO: ${fmtMoney(d.tco)} | ${new Date().toLocaleDateString()}`;
+      }
+
+      autoSaveState();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function getSavedPlans() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PLANS) || "[]"); }
+      catch (e) { return []; }
+    }
+
+    function saveCurrentPlan() {
+      const d = getSimulationData();
+      const plans = getSavedPlans();
+      const entry = {
+        id: Date.now(),
+        currency: document.getElementById("currency-select").value,
+        ...d
+      };
+      plans.unshift(entry);
+      localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(plans.slice(0, 20)));
+      renderSavedPlans();
+      showToast(t("msg_saved"));
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderSavedPlans() {
+      const tbody = document.getElementById("saved-plans-tbody");
+      const plans = getSavedPlans();
+      tbody.innerHTML = "";
+      if (!plans.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.style.color = "#64748b";
+        td.style.textAlign = "center";
+        td.textContent = t("empty_plans");
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      const minTco = Math.min(...plans.map(p => p.tco || Infinity));
+      const validPbs = plans.map(p => (p.paybackYears !== null && p.paybackYears !== undefined) ? p.paybackYears : Infinity);
+      const minPb = Math.min(...validPbs);
+      const maxScore = Math.max(...plans.map(p => p.score || 0));
+      const modeMap = { generator: t("mode_gen"), battery: t("mode_bat"), hybrid: t("mode_hyb") };
+
+      plans.forEach(p => {
+        const cur = p.currency || "¥";
+        let badges = "";
+        if (plans.length > 1) {
+          if (p.tco === minTco) badges += `<span class="badge badge-cheap">${t("badge_cheap")}</span>`;
+          if (p.paybackYears !== null && p.paybackYears === minPb) badges += `<span class="badge badge-fast">${t("badge_fast")}</span>`;
+          if (p.score === maxScore) badges += `<span class="badge badge-score">${t("badge_score")}</span>`;
+        }
+        const redLabel = p.redundancy === "nplus1" ? "N+1" : "1x";
+        const pbText = (p.paybackYears === null || p.paybackYears === undefined) ? "-" : `${Number(p.paybackYears).toFixed(1)}y`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(p.planName)}</strong><br>${badges}</td>
+          <td>${escapeHtml(modeMap[p.mode] || p.mode)} / ${redLabel}</td>
+          <td>${Number(p.reqKw).toFixed(1)}kW / ${p.hrs}h</td>
+          <td>${cur}${fmtNum(p.tco)}</td>
+          <td>${pbText}</td>
+          <td>${p.score}</td>
+          <td>
+            <button type="button" class="btn-xs" data-load-id="${p.id}">${t("btn_load")}</button>
+            <button type="button" class="btn-xs del" data-del-id="${p.id}">${t("btn_del")}</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function copyRingiReport() {
+      const d = getSimulationData();
+      const selectedTags = Array.from(document.querySelectorAll(".bcp-tag-cb:checked"))
+        .map(cb => "・" + t(cb.value)).join("\n");
+      const lines = [
+        "========================================",
+        t("print_title"),
+        "========================================",
+        `[${t("lbl_plan_name")}]: ${d.planName}`,
+        `[${t("kpi_req_kw")}]: ${d.reqKw.toFixed(1)} kW / ${d.hrs}h (${fmtNum(d.totalKwh)} kWh)`,
+        `[${t("kpi_achieve_rate")}]: ${d.hrs > 0 ? d.achieveRate.toFixed(1) + "%" : "-"}`,
+        d.batKwh > 0 ? `[${t("kpi_bat_cap")}]: ${fmtNum(d.batKwh)} kWh (DoD ${d.dod}%)` : "",
+        d.fuelVol > 0 ? `[${t("kpi_fuel_vol")}]: ${fmtNum(d.fuelVol)} L (${fmtMoney(d.fuelCost)})` : "",
+        `[${t("kpi_tco")} (${d.tcoYears}Y)]: ${fmtMoney(d.tco)}`,
+        `[${t("bar_loss_lbl")}]: ${fmtMoney(d.singleOutageLoss)}`,
+        `[${t("kpi_avoided_loss")}]: ${fmtMoney(d.avoidedLossTotal)}`,
+        `[${t("kpi_payback")}]: ${d.paybackYears !== null ? d.paybackYears.toFixed(1) + " yrs" : "-"} / Score ${d.score}`,
+        "",
+        `[${t("lbl_bcp_tags")}]:`,
+        selectedTags || "-",
+        "",
+        t("disclaimer_result")
+      ].filter(Boolean);
+      copyTextFallback(lines.join("\n"));
+      showToast(t("msg_copied"));
+    }
+
+    function exportCsv() {
+      const plans = getSavedPlans();
+      const current = getSimulationData();
+      const rows = [
+        [t("th_plan"), t("th_mode"), "kW", "Hours", t("th_tco"), t("th_payback"), t("th_score"), t("bar_loss_lbl")]
+      ];
+      const list = plans.length ? plans : [current];
+      list.forEach(p => {
+        rows.push([
+          `"${String(p.planName).replace(/"/g, '""')}"`,
+          `${p.mode}/${p.redundancy === "nplus1" ? "N+1" : "1x"}`,
+          Number(p.reqKw).toFixed(1),
+          p.hrs,
+          Math.round(p.tco || 0),
+          p.paybackYears !== null && p.paybackYears !== undefined ? Number(p.paybackYears).toFixed(1) : "-",
+          p.score,
+          Math.round(p.singleOutageLoss || 0)
+        ]);
+      });
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bcp_roi_simulation_v2.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t("msg_csv_done"));
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      } else {
+        legacyCopy(text);
+      }
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function shareApp() {
+      const shareData = { title: t("page_title"), text: t("share_text"), url: window.location.href };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {
+          copyTextFallback(shareData.text + "\n" + shareData.url);
+          showToast(t("msg_copied"));
+        });
+      } else {
+        copyTextFallback(shareData.text + "\n" + shareData.url);
+        showToast(t("msg_copied"));
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const langSel = document.getElementById("lang-select");
+      const savedLang = localStorage.getItem(STORAGE_KEY_LANG) || "AUTO";
+      const hadSavedState = loadAutoSavedState();
+
+      langSel.value = savedLang;
+      updateLanguage(savedLang, !hadSavedState);
+
+      langSel.addEventListener("change", (e) => {
+        localStorage.setItem(STORAGE_KEY_LANG, e.target.value);
+        updateLanguage(e.target.value, true);
+      });
+
+      document.getElementById("plan-name").addEventListener("input", () => { activePresetKey = null; });
+
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const pKey = btn.getAttribute("data-preset");
+          const p = PRESETS[pKey];
+          if (!p) return;
+          activePresetKey = pKey;
+          document.getElementById("plan-name").value = t("preset_" + pKey);
+          document.getElementById("load-kw").value = p.kw;
+          document.getElementById("safety-factor").value = p.sf;
+          document.getElementById("target-hours").value = p.hrs;
+          document.getElementById("battery-dod").value = p.dod;
+          document.getElementById("init-cost").value = p.cost;
+          document.getElementById("subsidy-amount").value = p.sub;
+          document.getElementById("fuel-rate").value = p.frate;
+          document.getElementById("fuel-price").value = p.fprice;
+          document.getElementById("annual-maint").value = p.maint;
+          document.getElementById("expected-outage-hours").value = p.outh;
+          document.getElementById("hourly-loss").value = p.hloss;
+          document.getElementById("fuel-type").value = p.ftype;
+          document.getElementById("refuel-cycle").value = p.rcycle;
+          document.getElementById("redundancy").value = p.red;
+          document.getElementById("households").value = p.hh;
+          document.getElementById("ups-cost").value = p.ups;
+          document.getElementById("tank-capacity").value = p.tank;
+          document.getElementById("lease-monthly").value = p.lm;
+          document.getElementById("lease-years").value = p.ly;
+          setPowerMode(p.mode);
+        });
+      });
+
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.addEventListener("click", () => setPowerMode(btn.getAttribute("data-mode")));
+      });
+      document.querySelectorAll(".tco-tab").forEach(btn => {
+        btn.addEventListener("click", () => setTcoYears(parseInt(btn.getAttribute("data-years"), 10)));
+      });
+      document.querySelectorAll(".mini-chip[data-sf]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("safety-factor").value = btn.getAttribute("data-sf");
+          recalculate();
+        });
+      });
+
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("eq-kw-" + i).addEventListener("input", updateMiniLoad);
+        document.getElementById("eq-pri-" + i).addEventListener("change", updateMiniLoad);
+      }
+      document.getElementById("btn-apply-load-a").addEventListener("click", () => {
+        const s = updateMiniLoad();
+        if (s.sumA > 0) { document.getElementById("load-kw").value = s.sumA.toFixed(1); recalculate(); showToast(t("msg_load_applied")); }
+      });
+      document.getElementById("btn-apply-load-ab").addEventListener("click", () => {
+        const s = updateMiniLoad();
+        if (s.sumAB > 0) { document.getElementById("load-kw").value = s.sumAB.toFixed(1); recalculate(); showToast(t("msg_load_applied")); }
+      });
+      document.getElementById("btn-apply-load").addEventListener("click", () => {
+        const s = updateMiniLoad();
+        if (s.sumAll > 0) { document.getElementById("load-kw").value = s.sumAll.toFixed(1); recalculate(); showToast(t("msg_load_applied")); }
+      });
+
+      ["daily-sales", "daily-op-hours", "extra-hourly-loss"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateMiniLoss);
+      });
+      document.getElementById("btn-apply-loss").addEventListener("click", () => {
+        document.getElementById("hourly-loss").value = Math.round(updateMiniLoss());
+        recalculate();
+        showToast(t("msg_loss_applied"));
+      });
+
+      document.querySelectorAll("input, select").forEach(el => {
+        if (el.id === "lang-select") return;
+        el.addEventListener("input", recalculate);
+        el.addEventListener("change", recalculate);
+      });
+
+      document.getElementById("btn-save-plan").addEventListener("click", saveCurrentPlan);
+      document.getElementById("btn-copy-ringi").addEventListener("click", copyRingiReport);
+      document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
+      document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+      document.getElementById("btn-share-header").addEventListener("click", shareApp);
+      document.getElementById("btn-share-footer").addEventListener("click", shareApp);
+
+      document.getElementById("saved-plans-tbody").addEventListener("click", (e) => {
+        const loadId = e.target.getAttribute("data-load-id");
+        const delId = e.target.getAttribute("data-del-id");
+        if (loadId) {
+          const p = getSavedPlans().find(item => String(item.id) === loadId);
+          if (p) {
+            activePresetKey = null;
+            document.getElementById("plan-name").value = p.planName;
+            document.getElementById("currency-select").value = p.currency || "¥";
+            document.getElementById("load-kw").value = p.loadKw;
+            document.getElementById("safety-factor").value = p.sf;
+            document.getElementById("target-hours").value = p.hrs;
+            document.getElementById("battery-dod").value = p.dod;
+            document.getElementById("init-cost").value = p.initCost;
+            document.getElementById("subsidy-amount").value = p.subsidy;
+            document.getElementById("fuel-rate").value = p.fuelRate;
+            document.getElementById("fuel-price").value = p.fuelPrice;
+            document.getElementById("annual-maint").value = p.annualMaint;
+            document.getElementById("expected-outage-hours").value = p.annualOutHrs || 10;
+            document.getElementById("hourly-loss").value = p.hourlyLoss;
+            document.getElementById("fuel-type").value = p.fuelType || "diesel";
+            document.getElementById("refuel-cycle").value = p.refuelCycle || 0;
+            document.getElementById("redundancy").value = p.redundancy || "single";
+            document.getElementById("households").value = p.households || 0;
+            document.getElementById("ups-cost").value = p.upsCost || 0;
+            document.getElementById("tank-capacity").value = p.tankCap || 0;
+            document.getElementById("lease-monthly").value = p.leaseMonthly || 0;
+            document.getElementById("lease-years").value = p.leaseYears || 5;
+            if (p.tcoYears) setTcoYears(p.tcoYears);
+            setPowerMode(p.mode);
+          }
+        } else if (delId) {
+          const next = getSavedPlans().filter(item => String(item.id) !== delId);
+          localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(next));
+          renderSavedPlans();
+        }
+      });
+
+      document.getElementById("btn-clear-plans").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY_PLANS);
+        renderSavedPlans();
+      });
+
+      const modalTerms = document.getElementById("modal-terms");
+      document.getElementById("btn-open-terms").addEventListener("click", () => { modalTerms.style.display = "flex"; });
+      document.getElementById("btn-close-terms").addEventListener("click", () => { modalTerms.style.display = "none"; });
+
+      updateMiniLoad();
+      updateMiniLoss();
+      setTcoYears(currentTcoYears);
+      setPowerMode(currentPowerMode);
+    });
+  </script>
+</body>
+</html>
